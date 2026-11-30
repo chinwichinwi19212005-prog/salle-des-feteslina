@@ -1095,24 +1095,13 @@
             } catch (e) {}
         }
 
+        // Profiles are not synced from the browser until real Supabase Auth is implemented.
+        // The previous local display-name login is not an identity and must not authorize profile writes.
         async function pushProfileToSupabase() {
-            const client = getSupabaseClient();
-            if (!client || !window.appState?.user) return;
-            try {
-                const p = window.appState.profileData || {};
-                await client
-                    .from(window.supabaseConfig.tables.profiles)
-                    .upsert([{
-                        username: window.appState.user,
-                        full_name: p.fullName || window.appState.user,
-                        phone: p.phone || '',
-                        email: p.email || '',
-                        city: p.city || 'بئر توتة، الجزائر'
-                    }], { onConflict: 'username' });
-            } catch (e) {}
+            return;
         }
 
-        async function fetchRemoteReviewsFromSupabase() {
+                async function fetchRemoteReviewsFromSupabase() {
             const client = getSupabaseClient();
             if (!client) return;
             try {
@@ -1135,43 +1124,19 @@
             } catch (e) {}
         }
 
+        // Booking rows contain personal contact details. Public clients are deliberately
+        // not allowed to read bookings; visitors can submit requests only.
         async function fetchRemoteBookingsFromSupabase() {
-            const client = getSupabaseClient();
-            if (!client || !window.appState?.user) return;
-            try {
-                const { data, error } = await client
-                    .from(window.supabaseConfig.tables.bookings)
-                    .select('ref, customer_name, phone, event_date, event_type, shift, status')
-                    .order('id', { ascending: false })
-                    .limit(20);
-                if (!error && Array.isArray(data) && data.length > 0) {
-                    window.appState.bookings = data.map((row) => ({
-                        ref: row.ref,
-                        name: row.customer_name,
-                        phone: row.phone,
-                        date: row.event_date,
-                        eventType: row.event_type,
-                        shift: row.shift,
-                        status: row.status || 'بانتظار إرسال دليل العربون'
-                    }));
-                    const savedBanner = document.getElementById('saved-booking-banner');
-                    if (savedBanner) savedBanner.classList.remove('hidden');
-                    renderUserBookings();
-                }
-            } catch (e) {}
+            return;
         }
 
-        async function syncAllWithSupabase(notifyUser = false) {
+                async function syncAllWithSupabase(notifyUser = false) {
             const client = getSupabaseClient();
             if (!client) {
                 if (notifyUser) showToast('ألصق مفتاح Publishable key أولاً');
                 return;
             }
             await fetchRemoteReviewsFromSupabase();
-            await fetchRemoteBookingsFromSupabase();
-            if (window.appState?.user) {
-                await pushProfileToSupabase();
-            }
             if (notifyUser) showToast('تمت مزامنة البيانات مع Supabase');
         }
 
