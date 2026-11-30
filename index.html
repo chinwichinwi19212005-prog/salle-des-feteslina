@@ -867,7 +867,8 @@
 
                 <div>
                     <label class="block text-xs font-bold text-espresso mb-1">اسم المستخدم أو البريد</label>
-                    <input id="login-username" type="text" placeholder="مثال: أمين أو amin@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/40 bg-cream/50 text-xs">
+                    <input id="login-username" type="email" autocomplete="email" placeholder="البريد الإلكتروني" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/40 bg-cream/50 text-xs">
+                    <input id="login-password" type="password" autocomplete="current-password" placeholder="كلمة المرور" class="mt-2 w-full px-3.5 py-2.5 rounded-xl border border-gold/40 bg-cream/50 text-xs">
                 </div>
 
                 <div id="register-fields" class="hidden space-y-2.5 pt-1">
@@ -881,7 +882,8 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-espresso mb-1">البريد الإلكتروني</label>
-                        <input id="reg-email" type="email" placeholder="name@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/40 bg-cream/50 text-xs">
+                        <input id="reg-email" type="email" autocomplete="email" placeholder="name@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/40 bg-cream/50 text-xs">
+                        <input id="reg-password" type="password" autocomplete="new-password" minlength="8" placeholder="كلمة مرور (8 أحرف على الأقل)" class="mt-2 w-full px-3.5 py-2.5 rounded-xl border border-gold/40 bg-cream/50 text-xs">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-espresso mb-1">المدينة / الحي</label>
@@ -925,6 +927,26 @@
                     </div>
                     <div id="user-bookings-list" class="space-y-2 max-h-40 overflow-y-auto"></div>
                 </div>
+
+
+                <section id="lina-admin-panel" class="hidden p-3 rounded-2xl border-2 border-gold/50 bg-white space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="font-black text-burgundy text-sm">لوحة إدارة قاعة لينا</h4>
+                        <span class="px-2 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">إدارة موثقة</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="rounded-xl bg-cream p-2"><strong id="admin-total-count" class="block text-burgundy text-lg">0</strong><span class="text-[10px]">كل الطلبات</span></div>
+                        <div class="rounded-xl bg-amber-50 p-2"><strong id="admin-pending-count" class="block text-amber-800 text-lg">0</strong><span class="text-[10px]">قيد الانتظار</span></div>
+                        <div class="rounded-xl bg-emerald-50 p-2"><strong id="admin-confirmed-count" class="block text-emerald-800 text-lg">0</strong><span class="text-[10px]">مؤكدة</span></div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-espresso text-xs">طلبات الحجز</span>
+                        <button type="button" onclick="loadAdminBookings()" class="px-3 py-1.5 rounded-lg bg-burgundy text-white text-[11px] font-bold">تحديث القائمة</button>
+                    </div>
+                    <div id="admin-bookings-list" class="space-y-2 max-h-96 overflow-y-auto">
+                        <p class="text-xs text-espresso/60 text-center py-3">تحميل الطلبات بعد تسجيل دخول المسؤول</p>
+                    </div>
+                </section>
 
                 <!-- إعدادات ربط Supabase السريع -->
                 <div class="p-3 rounded-xl bg-cream/75 border border-gold/30 space-y-2">
@@ -1058,25 +1080,20 @@
 
         async function pushBookingToSupabase(booking) {
             const client = getSupabaseClient();
-            if (!client || !booking) return;
-            try {
-                const { error } = await client
-                    .from(window.supabaseConfig.tables.bookings)
-                    .insert([{
-                        ref: booking.ref,
-                        customer_name: booking.name,
-                        phone: booking.phone,
-                        event_date: booking.date,
-                        event_type: booking.eventType,
-                        shift: booking.shift,
-                        status: booking.status
-                    }]);
-                if (error) {
-                    logUserActivity('تعذر حفظ الحجز سحابياً؛ تم الاحتفاظ به محلياً');
-                } else {
-                    logUserActivity(`مزامنة الحجز (${booking.ref}) مع Supabase`);
-                }
-            } catch (e) {}
+            if (!client || !booking) throw new Error('تعذر الاتصال بقاعدة البيانات');
+            const authUser = window.appState?.authUser;
+            const payload = {
+                ref: booking.ref,
+                customer_name: booking.name,
+                phone: booking.phone,
+                event_date: booking.date,
+                event_type: booking.eventType,
+                shift: booking.shift,
+                status: 'بانتظار إرسال دليل العربون',
+                user_id: authUser?.id || null
+            };
+            const { error } = await client.from('bookings').insert(payload);
+            if (error) throw error;
         }
 
         async function pushReviewToSupabase(review) {
@@ -1097,19 +1114,18 @@
 
         async function pushProfileToSupabase() {
             const client = getSupabaseClient();
-            if (!client || !window.appState?.user) return;
-            try {
-                const p = window.appState.profileData || {};
-                await client
-                    .from(window.supabaseConfig.tables.profiles)
-                    .upsert([{
-                        username: window.appState.user,
-                        full_name: p.fullName || window.appState.user,
-                        phone: p.phone || '',
-                        email: p.email || '',
-                        city: p.city || 'بئر توتة، الجزائر'
-                    }], { onConflict: 'username' });
-            } catch (e) {}
+            const authUser = window.appState?.authUser;
+            if (!client || !authUser?.id) return;
+            const p = window.appState.profileData || {};
+            const { error } = await client.from('profiles').upsert({
+                user_id: authUser.id,
+                username: authUser.email || authUser.id,
+                full_name: p.fullName || authUser.email || '',
+                phone: p.phone || '',
+                email: authUser.email || '',
+                city: p.city || 'بئر توتة، الجزائر'
+            }, { onConflict: 'user_id' });
+            if (error) throw error;
         }
 
         async function fetchRemoteReviewsFromSupabase() {
@@ -1137,28 +1153,26 @@
 
         async function fetchRemoteBookingsFromSupabase() {
             const client = getSupabaseClient();
-            if (!client || !window.appState?.user) return;
-            try {
-                const { data, error } = await client
-                    .from(window.supabaseConfig.tables.bookings)
-                    .select('ref, customer_name, phone, event_date, event_type, shift, status')
-                    .order('id', { ascending: false })
-                    .limit(20);
-                if (!error && Array.isArray(data) && data.length > 0) {
-                    window.appState.bookings = data.map((row) => ({
-                        ref: row.ref,
-                        name: row.customer_name,
-                        phone: row.phone,
-                        date: row.event_date,
-                        eventType: row.event_type,
-                        shift: row.shift,
-                        status: row.status || 'بانتظار إرسال دليل العربون'
-                    }));
-                    const savedBanner = document.getElementById('saved-booking-banner');
-                    if (savedBanner) savedBanner.classList.remove('hidden');
-                    renderUserBookings();
-                }
-            } catch (e) {}
+            const authUser = window.appState?.authUser;
+            if (!client || !authUser?.id) {
+                window.appState.bookings = [];
+                renderUserBookings();
+                return;
+            }
+            const { data, error } = await client
+                .from('bookings')
+                .select('id, ref, customer_name, phone, event_date, event_type, shift, status')
+                .eq('user_id', authUser.id)
+                .order('id', { ascending: false })
+                .limit(30);
+            if (error) throw error;
+            window.appState.bookings = (data || []).map(row => ({
+                id: row.id, ref: row.ref, name: row.customer_name, phone: row.phone,
+                date: row.event_date, eventType: row.event_type, shift: row.shift, status: row.status
+            }));
+            renderUserBookings();
+            const savedBanner = document.getElementById('saved-booking-banner');
+            if (savedBanner && window.appState.bookings.length) savedBanner.classList.remove('hidden');
         }
 
         async function syncAllWithSupabase(notifyUser = false) {
@@ -1168,9 +1182,9 @@
                 return;
             }
             await fetchRemoteReviewsFromSupabase();
-            await fetchRemoteBookingsFromSupabase();
-            if (window.appState?.user) {
+            if (window.appState?.authUser) {
                 await pushProfileToSupabase();
+                await fetchRemoteBookingsFromSupabase();
             }
             if (notifyUser) showToast('تمت مزامنة البيانات مع Supabase');
         }
@@ -1181,6 +1195,8 @@
         window.authMode = window.authMode || 'login';
         window.appState = window.appState || {
             user: null,
+            authUser: null,
+            isAdmin: false,
             profileData: {
                 fullName: '',
                 phone: '',
@@ -1485,18 +1501,22 @@
             }
         }
 
-        function saveProfileEdits() {
+        async function saveProfileEdits() {
             const fullName = document.getElementById('edit-fullname')?.value.trim() || '';
             const phone = document.getElementById('edit-phone')?.value.trim() || '';
             const email = document.getElementById('edit-email')?.value.trim() || '';
             const city = document.getElementById('edit-city')?.value.trim() || 'بئر توتة، الجزائر';
 
             window.appState.profileData = { fullName, phone, email, city };
-            renderProfileDetails();
-            toggleEditProfile();
-            pushProfileToSupabase();
-            logUserActivity('تحديث بيانات الملف الشخصي');
-            showToast('تم حفظ تعديلات الملف الشخصي بنجاح');
+            try {
+                await pushProfileToSupabase();
+                renderProfileDetails();
+                toggleEditProfile();
+                logUserActivity('تحديث بيانات الملف الشخصي');
+                showToast('تم حفظ تعديلات الملف الشخصي بنجاح');
+            } catch (error) {
+                showToast(error?.message || 'تعذر حفظ الملف الشخصي');
+            }
         }
 
         function syncAuthViews() {
@@ -1504,18 +1524,21 @@
             const profileView = document.getElementById('profile-view');
             const usernameEl = document.getElementById('profile-username');
             const authBtn = document.getElementById('auth-open-btn');
-
-            if (window.appState.user) {
+            const adminPanel = document.getElementById('lina-admin-panel');
+            if (window.appState.authUser) {
                 loginView?.classList.add('hidden');
                 profileView?.classList.remove('hidden');
-                if (usernameEl) usernameEl.textContent = window.appState.user;
-                if (authBtn) authBtn.textContent = `حسابي (${window.appState.user})`;
+                const label = window.appState.profileData?.fullName || window.appState.authUser.email || 'حسابي';
+                if (usernameEl) usernameEl.textContent = label;
+                if (authBtn) authBtn.textContent = 'حسابي';
+                adminPanel?.classList.toggle('hidden', !window.appState.isAdmin);
                 renderProfileDetails();
                 renderUserBookings();
                 renderUserActivity();
             } else {
                 loginView?.classList.remove('hidden');
                 profileView?.classList.add('hidden');
+                adminPanel?.classList.add('hidden');
                 if (authBtn) authBtn.textContent = 'تسجيل الدخول';
                 switchAuthMode(window.authMode || 'login');
             }
@@ -1537,36 +1560,160 @@
             }
         }
 
-        function performLogin() {
-            const input = document.getElementById('login-username');
-            const name = (input?.value || '').trim() || 'ضيف قاعة لينا';
-            window.appState.user = name;
+        async function performLogin() {
+            const client = getSupabaseClient();
+            if (!client) { showToast('تعذر الاتصال بخدمة الحسابات حالياً'); return; }
+            const email = (window.authMode === 'register'
+                ? document.getElementById('reg-email')?.value
+                : document.getElementById('login-username')?.value)?.trim().toLowerCase();
+            const password = window.authMode === 'register'
+                ? document.getElementById('reg-password')?.value
+                : document.getElementById('login-password')?.value;
+            if (!email || !password) { showToast('أدخل البريد الإلكتروني وكلمة المرور'); return; }
 
-            if (window.authMode === 'register') {
-                const fullName = document.getElementById('reg-fullname')?.value.trim() || name;
-                const phone = document.getElementById('reg-phone')?.value.trim() || '';
-                const email = document.getElementById('reg-email')?.value.trim() || '';
-                const city = document.getElementById('reg-city')?.value.trim() || 'بئر توتة، الجزائر';
-                window.appState.profileData = { fullName, phone, email, city };
-                pushProfileToSupabase();
-                logUserActivity(`إنشاء حساب جديد وحفظ بيانات الملف الشخصي (${fullName})`);
-                showToast(`تم إنشاء حسابك بنجاح أهلاً بك ${fullName}`);
-            } else {
-                if (!window.appState.profileData?.fullName) {
-                    window.appState.profileData.fullName = name;
+            const button = document.getElementById('auth-submit-btn');
+            if (button) { button.disabled = true; button.textContent = 'يرجى الانتظار...'; }
+            try {
+                if (window.authMode === 'register') {
+                    const fullName = document.getElementById('reg-fullname')?.value.trim() || '';
+                    const phone = document.getElementById('reg-phone')?.value.trim() || '';
+                    const city = document.getElementById('reg-city')?.value.trim() || 'بئر توتة، الجزائر';
+                    if (password.length < 8) throw new Error('كلمة المرور يجب أن تكون 8 أحرف على الأقل');
+                    if (fullName.length < 2) throw new Error('أدخل الاسم الكامل');
+                    const { data, error } = await client.auth.signUp({
+                        email, password,
+                        options: { data: { full_name: fullName, phone, city } }
+                    });
+                    if (error) throw error;
+                    window.appState.profileData = { fullName, phone, email, city };
+                    if (data.session && data.user) {
+                        await hydrateLinaAuth(data.session, data.user);
+                        await pushProfileToSupabase();
+                        showToast('تم إنشاء حسابك وتسجيل دخولك بنجاح');
+                    } else {
+                        showToast('تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده ثم سجّل الدخول.');
+                    }
+                } else {
+                    const { data, error } = await client.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    await hydrateLinaAuth(data.session, data.user);
+                    showToast('مرحباً بك في قاعة لينا');
                 }
-                pushProfileToSupabase();
-                logUserActivity('تم تسجيل الدخول إلى الحساب');
-                showToast(`أهلاً بك ${name}`);
+            } catch (error) {
+                showToast(error?.message || 'تعذر إكمال عملية الحساب');
+            } finally {
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = window.authMode === 'register' ? 'إنشاء الحساب وحفظ الملف الشخصي' : 'تسجيل الدخول';
+                }
             }
-
-            syncAuthViews();
         }
 
-        function performLogout() {
-            window.appState.user = null;
+        async function hydrateLinaAuth(session, user) {
+            const client = getSupabaseClient();
+            if (!client || !user) return;
+            window.appState.authUser = user;
+            window.appState.user = user.email || user.id;
+            window.appState.isAdmin = user.app_metadata?.role === 'admin';
+            const { data: profile } = await client.from('profiles')
+                .select('full_name, phone, email, city')
+                .eq('user_id', user.id).maybeSingle();
+            if (profile) {
+                window.appState.profileData = {
+                    fullName: profile.full_name || user.email,
+                    phone: profile.phone || '',
+                    email: profile.email || user.email || '',
+                    city: profile.city || 'بئر توتة، الجزائر'
+                };
+            } else {
+                window.appState.profileData = {
+                    fullName: user.user_metadata?.full_name || user.email || '',
+                    phone: user.user_metadata?.phone || '',
+                    email: user.email || '',
+                    city: user.user_metadata?.city || 'بئر توتة، الجزائر'
+                };
+                try { await pushProfileToSupabase(); } catch (profileError) {
+                    console.warn('LINA profile sync:', profileError.message);
+                }
+            }
             syncAuthViews();
-            showToast('تم تسجيل الخروج');
+            await fetchRemoteBookingsFromSupabase();
+            if (window.appState.isAdmin) await loadAdminBookings();
+        }
+
+        async function initLinaAuth() {
+            const client = getSupabaseClient();
+            if (!client) return;
+            const { data: { session } } = await client.auth.getSession();
+            if (session?.user) await hydrateLinaAuth(session, session.user);
+            client.auth.onAuthStateChange((event, session) => {
+                if (session?.user) {
+                    setTimeout(() => hydrateLinaAuth(session, session.user), 0);
+                } else if (event === 'SIGNED_OUT') {
+                    window.appState.authUser = null;
+                    window.appState.user = null;
+                    window.appState.isAdmin = false;
+                    window.appState.bookings = [];
+                    syncAuthViews();
+                }
+            });
+        }
+
+        async function performLogout() {
+            const client = getSupabaseClient();
+            if (!client) return;
+            const { error } = await client.auth.signOut();
+            if (error) showToast(error.message);
+            else showToast('تم تسجيل الخروج بأمان');
+        }
+
+        async function loadAdminBookings() {
+            const client = getSupabaseClient();
+            if (!client || !window.appState?.isAdmin) return;
+            const list = document.getElementById('admin-bookings-list');
+            if (list) list.innerHTML = '<p class="text-xs text-center py-3">جارٍ تحميل الحجوزات...</p>';
+            const { data, error } = await client.from('bookings')
+                .select('id, ref, customer_name, phone, event_date, event_type, shift, status, created_at')
+                .order('created_at', { ascending: false }).limit(100);
+            if (error) {
+                if (list) list.textContent = 'تعذر تحميل الطلبات: ' + error.message;
+                return;
+            }
+            const rows = data || [];
+            const confirmed = rows.filter(x => x.status === 'مؤكد').length;
+            const pending = rows.filter(x => x.status !== 'مؤكد' && x.status !== 'ملغى').length;
+            document.getElementById('admin-total-count').textContent = rows.length;
+            document.getElementById('admin-pending-count').textContent = pending;
+            document.getElementById('admin-confirmed-count').textContent = confirmed;
+            if (!list) return;
+            if (!rows.length) { list.innerHTML = '<p class="text-xs text-center py-3 text-espresso/60">لا توجد طلبات حجز بعد.</p>'; return; }
+            window._linaAdminBookings = rows;
+            list.innerHTML = rows.map((b, i) => `
+                <article class="p-3 rounded-xl border border-gold/30 bg-cream/60 space-y-2">
+                    <div class="flex justify-between gap-2"><strong class="text-burgundy text-xs">${escapeLinaText(b.ref)}</strong><span class="text-[10px] font-bold">${escapeLinaText(b.status || '')}</span></div>
+                    <div class="text-xs font-bold">${escapeLinaText(b.customer_name)} • <span dir="ltr">${escapeLinaText(b.phone)}</span></div>
+                    <div class="text-xs">${escapeLinaText(b.event_date)} • ${escapeLinaText(b.event_type || '')} • ${escapeLinaText(b.shift || '')}</div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="setLinaBookingStatus(${i}, 'مؤكد')" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-[11px] font-bold">تأكيد</button>
+                        <button onclick="setLinaBookingStatus(${i}, 'بانتظار إرسال دليل العربون')" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-bold">قيد الانتظار</button>
+                        <button onclick="setLinaBookingStatus(${i}, 'ملغى')" class="px-3 py-1.5 rounded-lg bg-red-700 text-white text-[11px] font-bold">إلغاء</button>
+                    </div>
+                </article>`).join('');
+        }
+
+        function escapeLinaText(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+            }[ch]));
+        }
+
+        async function setLinaBookingStatus(index, status) {
+            const client = getSupabaseClient();
+            const booking = window._linaAdminBookings?.[index];
+            if (!client || !window.appState?.isAdmin || !booking) return;
+            const { error } = await client.from('bookings').update({ status }).eq('id', booking.id);
+            if (error) showToast('تعذر تحديث الحجز: ' + error.message);
+            else { showToast('تم تحديث حالة الحجز'); await loadAdminBookings(); }
         }
 
         function buildQuickCalendar() {
@@ -1649,7 +1796,7 @@
             modal.classList.remove('flex');
         }
 
-        function handleBookingSubmit(event) {
+        async function handleBookingSubmit(event) {
             event.preventDefault();
             const name = document.getElementById('booking-name')?.value.trim();
             const phone = document.getElementById('booking-phone')?.value.trim();
@@ -1672,19 +1819,21 @@
                 status: 'بانتظار إرسال دليل العربون'
             };
 
-            if (!window.appState.user) {
-                window.appState.user = name;
-                syncAuthViews();
-            }
-
             window.appState.bookings.unshift(booking);
             const savedBanner = document.getElementById('saved-booking-banner');
             if (savedBanner) savedBanner.classList.remove('hidden');
-            pushBookingToSupabase(booking);
-            renderUserBookings();
-            logUserActivity(`إنشاء طلب حجز (${booking.ref}) ليوم ${booking.date}`);
-            openBookingReceipt(booking);
-            showToast('تم إنشاء وصل الحجز؛ يرجى إرسال دليل العربون عبر واتساب');
+            try {
+                await pushBookingToSupabase(booking);
+                if (window.appState.authUser) await fetchRemoteBookingsFromSupabase();
+                renderUserBookings();
+                logUserActivity(`إنشاء طلب حجز (${booking.ref}) ليوم ${booking.date}`);
+                openBookingReceipt(booking);
+                showToast('تم إرسال طلب الحجز وحفظه بنجاح');
+            } catch (error) {
+                window.appState.bookings = window.appState.bookings.filter(x => x.ref !== booking.ref);
+                renderUserBookings();
+                showToast(error?.message || 'تعذر حفظ الحجز. حاول مرة أخرى.');
+            }
         }
 
         function renderReceiptToCanvas(booking) {
@@ -2295,6 +2444,7 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             try { loadSavedSupabaseConfig(); } catch (e) {}
+            try { initLinaAuth(); } catch (e) {}
             try { initBrandLogo(); } catch (e) {}
             try { initTour360(); } catch (e) {}
             try { initGalleryImages(); } catch (e) {}
