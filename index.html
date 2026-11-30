@@ -1582,7 +1582,7 @@
                     if (fullName.length < 2) throw new Error('أدخل الاسم الكامل');
                     const { data, error } = await client.auth.signUp({
                         email, password,
-                        options: { data: { full_name: fullName } }
+                        options: { data: { full_name: fullName, phone, city } }
                     });
                     if (error) throw error;
                     window.appState.profileData = { fullName, phone, email, city };
@@ -1625,8 +1625,16 @@
                     email: profile.email || user.email || '',
                     city: profile.city || 'بئر توتة، الجزائر'
                 };
-            } else if (user.user_metadata?.full_name) {
-                window.appState.profileData.fullName = user.user_metadata.full_name;
+            } else {
+                window.appState.profileData = {
+                    fullName: user.user_metadata?.full_name || user.email || '',
+                    phone: user.user_metadata?.phone || '',
+                    email: user.email || '',
+                    city: user.user_metadata?.city || 'بئر توتة، الجزائر'
+                };
+                try { await pushProfileToSupabase(); } catch (profileError) {
+                    console.warn('LINA profile sync:', profileError.message);
+                }
             }
             syncAuthViews();
             await fetchRemoteBookingsFromSupabase();
