@@ -932,16 +932,28 @@
                 <section id="lina-admin-panel" class="hidden p-3 rounded-2xl border-2 border-gold/50 bg-white space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <h4 class="font-black text-burgundy text-sm">لوحة إدارة قاعة لينا</h4>
-                        <span class="px-2 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">إدارة موثقة</span>
+                        <span class="px-2 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">بيانات مباشرة</span>
                     </div>
-                    <div class="grid grid-cols-3 gap-2 text-center">
-                        <div class="rounded-xl bg-cream p-2"><strong id="admin-total-count" class="block text-burgundy text-lg">0</strong><span class="text-[10px]">كل الطلبات</span></div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center">
+                        <div class="rounded-xl bg-cream p-2"><strong id="admin-total-count" class="block text-burgundy text-lg">0</strong><span class="text-[10px]">كل الحجوزات</span></div>
                         <div class="rounded-xl bg-amber-50 p-2"><strong id="admin-pending-count" class="block text-amber-800 text-lg">0</strong><span class="text-[10px]">قيد الانتظار</span></div>
                         <div class="rounded-xl bg-emerald-50 p-2"><strong id="admin-confirmed-count" class="block text-emerald-800 text-lg">0</strong><span class="text-[10px]">مؤكدة</span></div>
+                        <div class="rounded-xl bg-red-50 p-2"><strong id="admin-cancelled-count" class="block text-red-700 text-lg">0</strong><span class="text-[10px]">ملغاة</span></div>
+                        <div class="rounded-xl bg-blue-50 p-2"><strong id="admin-today-count" class="block text-blue-800 text-lg">0</strong><span class="text-[10px]">حجوزات اليوم</span></div>
+                        <div class="rounded-xl bg-purple-50 p-2"><strong id="admin-month-count" class="block text-purple-800 text-lg">0</strong><span class="text-[10px]">هذا الشهر</span></div>
                     </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
+                        <div class="rounded-xl border border-gold/30 p-2"><strong id="admin-total-amount" class="block text-burgundy text-sm">—</strong><span class="text-[10px]">قيمة الحجوزات المدخلة</span></div>
+                        <div class="rounded-xl border border-gold/30 p-2"><strong id="admin-deposit-amount" class="block text-emerald-700 text-sm">—</strong><span class="text-[10px]">العربون المسجل</span></div>
+                        <div class="rounded-xl border border-gold/30 p-2"><strong id="admin-remaining-amount" class="block text-amber-700 text-sm">—</strong><span class="text-[10px]">المتبقي المسجل</span></div>
+                    </div>
+                    <p class="text-[10px] text-espresso/60">المؤشرات المالية تُحسب فقط من المبالغ التي تدخلها الإدارة لكل حجز.</p>
                     <div class="flex items-center justify-between gap-2">
-                        <span class="font-bold text-espresso text-xs">طلبات الحجز</span>
-                        <button type="button" onclick="loadAdminBookings()" class="px-3 py-1.5 rounded-lg bg-burgundy text-white text-[11px] font-bold">تحديث القائمة</button>
+                        <span class="font-bold text-espresso text-xs">تفاصيل الحجوزات</span>
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="exportLinaBookingsCSV()" class="px-2.5 py-1.5 rounded-lg bg-gold text-white text-[11px] font-bold">تصدير CSV</button>
+                            <button type="button" onclick="loadAdminBookings()" class="px-2.5 py-1.5 rounded-lg bg-burgundy text-white text-[11px] font-bold">تحديث</button>
+                        </div>
                     </div>
                     <div id="admin-bookings-list" class="space-y-2 max-h-96 overflow-y-auto">
                         <p class="text-xs text-espresso/60 text-center py-3">تحميل الطلبات بعد تسجيل دخول المسؤول</p>
@@ -1657,38 +1669,111 @@
             else showToast('تم تسجيل الخروج بأمان');
         }
 
+        function formatLinaMoney(value) {
+            const amount = Number(value);
+            return Number.isFinite(amount) ? new Intl.NumberFormat('ar-DZ', { maximumFractionDigits: 2 }).format(amount) + ' دج' : '—';
+        }
+
         async function loadAdminBookings() {
             const client = getSupabaseClient();
             if (!client || !window.appState?.isAdmin) return;
             const list = document.getElementById('admin-bookings-list');
             if (list) list.innerHTML = '<p class="text-xs text-center py-3">جارٍ تحميل الحجوزات...</p>';
             const { data, error } = await client.from('bookings')
-                .select('id, ref, customer_name, phone, event_date, event_type, shift, status, created_at')
-                .order('created_at', { ascending: false }).limit(100);
+                .select('id, ref, customer_name, phone, event_date, event_type, shift, status, created_at, guest_count, total_amount, deposit_amount, notes')
+                .order('created_at', { ascending: false }).limit(1000);
             if (error) {
                 if (list) list.textContent = 'تعذر تحميل الطلبات: ' + error.message;
+                showToast('تعذر تحميل بيانات الإدارة');
                 return;
             }
             const rows = data || [];
+            window._linaAdminBookings = rows;
+            const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' });
+            const month = today.slice(0, 7);
             const confirmed = rows.filter(x => x.status === 'مؤكد').length;
+            const cancelled = rows.filter(x => x.status === 'ملغى').length;
             const pending = rows.filter(x => x.status !== 'مؤكد' && x.status !== 'ملغى').length;
-            document.getElementById('admin-total-count').textContent = rows.length;
-            document.getElementById('admin-pending-count').textContent = pending;
-            document.getElementById('admin-confirmed-count').textContent = confirmed;
+            const todayCount = rows.filter(x => String(x.event_date || '').slice(0,10) === today).length;
+            const monthCount = rows.filter(x => String(x.event_date || '').slice(0,7) === month).length;
+            const knownFinancial = rows.filter(x => x.total_amount !== null || x.deposit_amount !== null);
+            const totalAmount = rows.reduce((sum,x) => sum + (Number(x.total_amount) || 0), 0);
+            const depositAmount = rows.reduce((sum,x) => sum + (Number(x.deposit_amount) || 0), 0);
+            const remainingAmount = rows.reduce((sum,x) => sum + Math.max(0, (Number(x.total_amount)||0) - (Number(x.deposit_amount)||0)), 0);
+            const put = (id,value) => { const el=document.getElementById(id); if(el) el.textContent=String(value); };
+            put('admin-total-count', rows.length);
+            put('admin-pending-count', pending);
+            put('admin-confirmed-count', confirmed);
+            put('admin-cancelled-count', cancelled);
+            put('admin-today-count', todayCount);
+            put('admin-month-count', monthCount);
+            put('admin-total-amount', knownFinancial.length ? formatLinaMoney(totalAmount) : 'غير مدخل');
+            put('admin-deposit-amount', knownFinancial.length ? formatLinaMoney(depositAmount) : 'غير مدخل');
+            put('admin-remaining-amount', knownFinancial.length ? formatLinaMoney(remainingAmount) : 'غير مدخل');
             if (!list) return;
             if (!rows.length) { list.innerHTML = '<p class="text-xs text-center py-3 text-espresso/60">لا توجد طلبات حجز بعد.</p>'; return; }
-            window._linaAdminBookings = rows;
             list.innerHTML = rows.map((b, i) => `
                 <article class="p-3 rounded-xl border border-gold/30 bg-cream/60 space-y-2">
-                    <div class="flex justify-between gap-2"><strong class="text-burgundy text-xs">${escapeLinaText(b.ref)}</strong><span class="text-[10px] font-bold">${escapeLinaText(b.status || '')}</span></div>
+                    <div class="flex justify-between gap-2"><strong class="text-burgundy text-xs">${escapeLinaText(b.ref || ('حجز #' + b.id))}</strong><span class="text-[10px] font-bold">${escapeLinaText(b.status || 'غير محدد')}</span></div>
                     <div class="text-xs font-bold">${escapeLinaText(b.customer_name)} • <span dir="ltr">${escapeLinaText(b.phone)}</span></div>
                     <div class="text-xs">${escapeLinaText(b.event_date)} • ${escapeLinaText(b.event_type || '')} • ${escapeLinaText(b.shift || '')}</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="text-[10px]">عدد المدعوين
+                            <input id="admin-guests-${i}" type="number" min="1" max="400" value="${b.guest_count ?? ''}" placeholder="غير مدخل" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-gold/40 bg-white text-xs">
+                        </label>
+                        <label class="text-[10px]">السعر الإجمالي (دج)
+                            <input id="admin-total-${i}" type="number" min="0" step="100" value="${b.total_amount ?? ''}" placeholder="غير مدخل" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-gold/40 bg-white text-xs">
+                        </label>
+                        <label class="text-[10px]">العربون (دج)
+                            <input id="admin-deposit-${i}" type="number" min="0" step="100" value="${b.deposit_amount ?? ''}" placeholder="غير مدخل" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-gold/40 bg-white text-xs">
+                        </label>
+                        <label class="text-[10px]">ملاحظات الإدارة
+                            <input id="admin-notes-${i}" type="text" value="${escapeLinaText(b.notes || '')}" placeholder="ملاحظات..." class="mt-1 w-full px-2 py-1.5 rounded-lg border border-gold/40 bg-white text-xs">
+                        </label>
+                    </div>
+                    <div class="text-[10px] text-espresso/70">المتبقي: ${formatLinaMoney(Math.max(0,(Number(b.total_amount)||0)-(Number(b.deposit_amount)||0)))} • أضيف: ${escapeLinaText(b.created_at ? new Date(b.created_at).toLocaleDateString('ar-DZ') : '—')}</div>
+                    <button onclick="saveLinaBookingDetails(${i})" class="w-full px-3 py-2 rounded-lg bg-gold text-white text-[11px] font-bold">حفظ بيانات الحجز</button>
                     <div class="flex flex-wrap gap-2">
                         <button onclick="setLinaBookingStatus(${i}, 'مؤكد')" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-[11px] font-bold">تأكيد</button>
                         <button onclick="setLinaBookingStatus(${i}, 'بانتظار إرسال دليل العربون')" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-bold">قيد الانتظار</button>
                         <button onclick="setLinaBookingStatus(${i}, 'ملغى')" class="px-3 py-1.5 rounded-lg bg-red-700 text-white text-[11px] font-bold">إلغاء</button>
                     </div>
                 </article>`).join('');
+        }
+
+        async function saveLinaBookingDetails(index) {
+            const client = getSupabaseClient();
+            const booking = window._linaAdminBookings?.[index];
+            if (!client || !window.appState?.isAdmin || !booking) return;
+            const read = id => document.getElementById(id)?.value ?? '';
+            const guestsRaw = read('admin-guests-' + index);
+            const totalRaw = read('admin-total-' + index);
+            const depositRaw = read('admin-deposit-' + index);
+            const total = totalRaw === '' ? null : Number(totalRaw);
+            const deposit = depositRaw === '' ? null : Number(depositRaw);
+            const guests = guestsRaw === '' ? null : Number(guestsRaw);
+            if (guests !== null && (!Number.isInteger(guests) || guests < 1 || guests > 400)) return showToast('عدد المدعوين يجب أن يكون بين 1 و400');
+            if ((total !== null && (!Number.isFinite(total) || total < 0)) || (deposit !== null && (!Number.isFinite(deposit) || deposit < 0))) return showToast('تحقق من المبالغ المدخلة');
+            if (total !== null && deposit !== null && deposit > total) return showToast('العربون لا يمكن أن يتجاوز السعر الإجمالي');
+            const notes = read('admin-notes-' + index).trim();
+            const { error } = await client.from('bookings').update({
+                guest_count: guests, total_amount: total, deposit_amount: deposit, notes: notes || null
+            }).eq('id', booking.id);
+            if (error) { showToast('تعذر حفظ التفاصيل: ' + error.message); return; }
+            showToast('تم حفظ تفاصيل الحجز');
+            await loadAdminBookings();
+        }
+
+        function exportLinaBookingsCSV() {
+            if (!window.appState?.isAdmin) return;
+            const rows = window._linaAdminBookings || [];
+            if (!rows.length) return showToast('لا توجد بيانات لتصديرها');
+            const headers = ['رقم الحجز','الاسم','الهاتف','تاريخ المناسبة','نوع المناسبة','الفترة','الحالة','عدد المدعوين','السعر الإجمالي','العربون','المتبقي','ملاحظات'];
+            const quote = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
+            const csv = '\uFEFF' + [headers, ...rows.map(b => [b.ref,b.customer_name,b.phone,b.event_date,b.event_type,b.shift,b.status,b.guest_count,b.total_amount,b.deposit_amount,(Number(b.total_amount)||0)-(Number(b.deposit_amount)||0),b.notes])].map(row => row.map(quote).join(',')).join('\r\n');
+            const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href=url; a.download='LINA-bookings-report.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
         }
 
         function escapeLinaText(value) {
