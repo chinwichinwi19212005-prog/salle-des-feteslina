@@ -948,20 +948,6 @@
                     </div>
                 </section>
 
-                <!-- إعدادات ربط Supabase السريع -->
-                <div class="p-3 rounded-xl bg-cream/75 border border-gold/30 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="font-extrabold text-burgundy text-[11px]">مزامنة قاعدة البيانات (Supabase)</span>
-                        <span id="supabase-status-badge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">وضع محلي</span>
-                    </div>
-                    <input id="sb-url-input" type="url" value="https://qxnsmeoyaryfhxggbfpk.supabase.co" placeholder="https://YOUR-PROJECT.supabase.co" dir="ltr" class="w-full px-2.5 py-1.5 rounded-lg border border-gold/40 bg-white text-[11px]">
-                    <input id="sb-key-input" type="text" value="sb_publishable_345s3b18qIXf8eXya9Gn9Q_LftCF6_a" placeholder="Supabase Publishable / anon key" dir="ltr" class="w-full px-2.5 py-1.5 rounded-lg border border-gold/40 bg-white text-[11px]">
-                    <div class="grid grid-cols-2 gap-1.5">
-                        <button type="button" onclick="saveSupabaseConfigFromUI()" class="py-1.5 rounded-lg bg-burgundy text-white font-extrabold text-[11px]">حفظ وربط</button>
-                        <button type="button" onclick="syncAllWithSupabase(true)" class="py-1.5 rounded-lg bg-gold text-white font-extrabold text-[11px]">مزامنة الآن</button>
-                    </div>
-                </div>
-
                 <div class="space-y-1.5">
                     <div class="font-extrabold text-burgundy">سجل النشاط</div>
                     <ul id="user-activity-list" class="space-y-1.5 max-h-28 overflow-y-auto"></ul>
