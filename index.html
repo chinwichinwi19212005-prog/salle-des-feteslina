@@ -1101,7 +1101,7 @@
             return;
         }
 
-                async function fetchRemoteReviewsFromSupabase() {
+        async function fetchRemoteReviewsFromSupabase() {
             const client = getSupabaseClient();
             if (!client) return;
             try {
@@ -1130,14 +1130,14 @@
             return;
         }
 
-                async function syncAllWithSupabase(notifyUser = false) {
+        async function syncAllWithSupabase(notifyUser = false) {
             const client = getSupabaseClient();
             if (!client) {
                 if (notifyUser) showToast('ألصق مفتاح Publishable key أولاً');
                 return;
             }
             await fetchRemoteReviewsFromSupabase();
-            if (notifyUser) showToast('تمت مزامنة البيانات مع Supabase');
+            if (notifyUser) showToast('تمت مزامنة التقييمات مع Supabase');
         }
 
         window.saveSupabaseConfigFromUI = saveSupabaseConfigFromUI;
