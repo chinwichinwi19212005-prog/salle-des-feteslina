@@ -1580,9 +1580,13 @@
                     const city = document.getElementById('reg-city')?.value.trim() || 'بئر توتة، الجزائر';
                     if (password.length < 8) throw new Error('كلمة المرور يجب أن تكون 8 أحرف على الأقل');
                     if (fullName.length < 2) throw new Error('أدخل الاسم الكامل');
+                    const emailRedirectTo = `${window.location.origin}${window.location.pathname}`;
                     const { data, error } = await client.auth.signUp({
                         email, password,
-                        options: { data: { full_name: fullName, phone, city } }
+                        options: {
+                            emailRedirectTo,
+                            data: { full_name: fullName, phone, city }
+                        }
                     });
                     if (error) throw error;
                     window.appState.profileData = { fullName, phone, email, city };
