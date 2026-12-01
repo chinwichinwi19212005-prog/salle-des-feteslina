@@ -1997,14 +1997,23 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 <div class="reveal-card bg-white rounded-3xl p-5 border border-gold/30 shadow-sm">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="font-extrabold text-burgundy text-base">اختر يوماً متاحاً من التقويم</h3>
-                        <span id="calendar-month-label" class="text-xs font-bold text-gold"></span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="changeQuickCalendarMonth(-1)" class="w-8 h-8 rounded-lg bg-cream text-burgundy font-black" aria-label="الشهر السابق">‹</button>
+                            <span id="calendar-month-label" class="text-xs font-bold text-gold min-w-24 text-center"></span>
+                            <button type="button" onclick="changeQuickCalendarMonth(1)" class="w-8 h-8 rounded-lg bg-cream text-burgundy font-black" aria-label="الشهر التالي">›</button>
+                        </div>
                     </div>
                     <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-espresso/60 mb-2">
                         <div>أحد</div><div>إثنين</div><div>ثلاثاء</div><div>أربعاء</div><div>خميس</div><div>جمعة</div><div>سبت</div>
                     </div>
                     <div id="quick-calendar-grid" class="grid grid-cols-7 gap-1.5 text-center text-xs"></div>
-                    <div id="selected-date-slots" class="mt-4 p-3 rounded-xl bg-cream border border-gold/25 text-xs text-espresso">
-                        اختر يوماً ثم حدد نوع الحجز: نهارية مع فطور وقهوة (10:00–17:00)، أو سهرة مع عشاء (16:00–21:00).
+                    <div class="flex flex-wrap gap-3 text-[10px] font-bold text-espresso/70 mt-3">
+                        <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 ml-1"></span>متاح</span>
+                        <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500 ml-1"></span>محجوز</span>
+                        <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-gold ml-1"></span>اختيارك</span>
+                    </div>
+                    <div id="selected-date-slots" class="mt-3 p-3 rounded-xl bg-cream border border-gold/25 text-xs text-espresso" aria-live="polite">
+                        اختر يوماً من التقويم لعرض حالة الحجز.
                     </div>
                 </div>
 
@@ -2054,6 +2063,41 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                         إرسال طلب الحجز وإصدار الوصل
                     </button>
                 </form>
+            </div>
+        </section>
+
+        <!-- الأسئلة الشائعة -->
+        <section id="faq" class="max-w-5xl mx-auto px-4 py-12">
+            <div class="text-center mb-7">
+                <span class="inline-block px-3 py-1 rounded-full bg-burgundy/10 text-burgundy text-xs font-extrabold mb-2">معلومات تهمكم</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-burgundy">الأسئلة الشائعة</h2>
+                <p class="text-xs sm:text-sm text-espresso/75 mt-2">أجوبة مختصرة عن الحجز والخدمات في قاعة لينا</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <details class="rounded-2xl bg-white border border-gold/30 p-4">
+                    <summary class="font-extrabold text-burgundy text-sm cursor-pointer">ما هي الطاقة الاستيعابية للقاعة؟</summary>
+                    <p class="text-xs text-espresso/80 leading-6 mt-3">تتوفر مساحة للنساء تستوعب حتى 200 شخص، ومساحة للرجال تستوعب حتى 200 شخص.</p>
+                </details>
+                <details class="rounded-2xl bg-white border border-gold/30 p-4">
+                    <summary class="font-extrabold text-burgundy text-sm cursor-pointer">ما هي فترات الحجز؟</summary>
+                    <p class="text-xs text-espresso/80 leading-6 mt-3">الفترة النهارية من 10:00 إلى 17:00 مع فطور وقهوة، وفترة السهرة من 16:00 إلى 21:00 مع عشاء. يتم تأكيد التوفر قبل اعتماد الطلب.</p>
+                </details>
+                <details class="rounded-2xl bg-white border border-gold/30 p-4">
+                    <summary class="font-extrabold text-burgundy text-sm cursor-pointer">هل توفر القاعة الطباخ والنوادل؟</summary>
+                    <p class="text-xs text-espresso/80 leading-6 mt-3">نعم، تتوفر خدمة الطباخ والنوادل من فريق القاعة، وفق تفاصيل الاتفاق مع الإدارة.</p>
+                </details>
+                <details class="rounded-2xl bg-white border border-gold/30 p-4">
+                    <summary class="font-extrabold text-burgundy text-sm cursor-pointer">هل يمكن اختيار قائمة الطعام والديكور؟</summary>
+                    <p class="text-xs text-espresso/80 leading-6 mt-3">يمكن مناقشة قائمة الطعام وتصميم الديكور حسب طلب أهل المناسبة والإمكانات المتاحة.</p>
+                </details>
+                <details class="rounded-2xl bg-white border border-gold/30 p-4">
+                    <summary class="font-extrabold text-burgundy text-sm cursor-pointer">كيف أتابع حالة طلب الحجز؟</summary>
+                    <p class="text-xs text-espresso/80 leading-6 mt-3">من قسم حسابي ثم حجوزاتي، بعد تسجيل الدخول بالحساب الذي استُخدم عند إرسال الطلب.</p>
+                </details>
+                <details class="rounded-2xl bg-white border border-gold/30 p-4">
+                    <summary class="font-extrabold text-burgundy text-sm cursor-pointer">متى يصبح الحجز مؤكداً؟</summary>
+                    <p class="text-xs text-espresso/80 leading-6 mt-3">يظل الطلب قيد الانتظار إلى أن تراجعه الإدارة وتؤكد الموعد وإجراءات العربون. إرسال الطلب وحده لا يعني تثبيت الحجز.</p>
+                </details>
             </div>
         </section>
 
@@ -2298,7 +2342,10 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 <div class="space-y-2">
                     <div class="flex items-center justify-between font-extrabold text-burgundy">
                         <span>حجوزاتي</span>
-                        <span id="bookings-count-badge" class="px-2 py-0.5 rounded-full bg-burgundy/10 text-[11px]">0</span>
+                        <div class="flex items-center gap-2">
+                            <span id="bookings-count-badge" class="px-2 py-0.5 rounded-full bg-burgundy/10 text-[11px]">0</span>
+                            <button type="button" onclick="refreshMyBookings()" class="px-2 py-1 rounded-lg bg-cream border border-gold/30 text-[10px] font-bold text-burgundy">تحديث الحالة</button>
+                        </div>
                     </div>
                     <div id="user-bookings-list" class="space-y-2 max-h-40 overflow-y-auto"></div>
                 </div>
@@ -2323,10 +2370,19 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                         <div class="rounded-xl border border-gold/30 p-2"><strong id="admin-remaining-amount" class="block text-amber-700 text-sm">—</strong><span class="text-[10px]">المتبقي المسجل</span></div>
                     </div>
                     <p class="text-[10px] text-espresso/60">المؤشرات المالية تُحسب فقط من المبالغ التي تدخلها الإدارة لكل حجز.</p>
+                    <div class="rounded-xl border border-gold/30 p-3 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <strong class="text-xs text-burgundy">ملخص الحجوزات حسب الشهر</strong>
+                            <button type="button" onclick="enableLinaAdminNotifications()" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white text-[10px] font-bold">تفعيل إشعارات الطلبات</button>
+                        </div>
+                        <div id="admin-monthly-chart" class="space-y-2 text-[10px]" aria-live="polite"></div>
+                        <p class="text-[10px] text-espresso/60">تظهر إشعارات الطلبات الجديدة عند فتح لوحة الإدارة والسماح بإشعارات المتصفح.</p>
+                    </div>
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-bold text-espresso text-xs">تفاصيل الحجوزات</span>
                         <div class="flex gap-1.5">
                             <button type="button" onclick="exportLinaBookingsCSV()" class="px-2.5 py-1.5 rounded-lg bg-gold text-white text-[11px] font-bold">تصدير CSV</button>
+                            <button type="button" onclick="printLinaAdminReport()" class="px-2.5 py-1.5 rounded-lg bg-espresso text-white text-[11px] font-bold">تقرير PDF</button>
                             <button type="button" onclick="loadAdminBookings()" class="px-2.5 py-1.5 rounded-lg bg-burgundy text-white text-[11px] font-bold">تحديث</button>
                         </div>
                     </div>
@@ -2466,6 +2522,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 user_id: authUser?.id || null
             };
             const { error } = await client.from('bookings').insert(payload);
+            if (error?.code === '23505') throw new Error('هذا التاريخ محجوز بالفعل. اختر تاريخاً آخر من التقويم.');
             if (error) throw error;
         }
 
@@ -3015,7 +3072,10 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             }
             syncAuthViews();
             await fetchRemoteBookingsFromSupabase();
-            if (window.appState.isAdmin) await loadAdminBookings();
+            if (window.appState.isAdmin) {
+                await loadAdminBookings();
+                initLinaRealtime();
+            }
         }
 
         async function initLinaAuth() {
@@ -3064,6 +3124,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             }
             const rows = data || [];
             window._linaAdminBookings = rows;
+            renderLinaMonthlyChart(rows);
             const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' });
             const month = today.slice(0, 7);
             const confirmed = rows.filter(x => x.status === 'مؤكد').length;
@@ -3139,6 +3200,68 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             await loadAdminBookings();
         }
 
+        function renderLinaMonthlyChart(rows) {
+            const target = document.getElementById('admin-monthly-chart');
+            if (!target) return;
+            const monthKeys = [];
+            const now = new Date();
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                monthKeys.push({ key: d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'), label: d.toLocaleDateString('ar-DZ',{month:'short'}) });
+            }
+            const counts = monthKeys.map(m => rows.filter(b => String(b.event_date || '').slice(0,7) === m.key).length);
+            const max = Math.max(1, ...counts);
+            target.innerHTML = monthKeys.map((m,i) => `
+                <div class="grid grid-cols-[42px_1fr_28px] items-center gap-2">
+                    <span class="font-bold">${m.label}</span>
+                    <div class="h-3 rounded-full bg-cream overflow-hidden"><div class="h-full rounded-full bg-gold" style="width:${counts[i]/max*100}%"></div></div>
+                    <strong class="text-burgundy">${counts[i]}</strong>
+                </div>`).join('');
+        }
+
+        function printLinaAdminReport() {
+            if (!window.appState?.isAdmin) return;
+            const rows = window._linaAdminBookings || [];
+            const safe = value => escapeLinaText(value);
+            const total = rows.reduce((sum,b)=>sum+(Number(b.total_amount)||0),0);
+            const deposits = rows.reduce((sum,b)=>sum+(Number(b.deposit_amount)||0),0);
+            const remaining = rows.reduce((sum,b)=>sum+Math.max(0,(Number(b.total_amount)||0)-(Number(b.deposit_amount)||0)),0);
+            const reportWindow = window.open('', '_blank', 'width=900,height=700');
+            if (!reportWindow) return showToast('اسمح بفتح النافذة لإنشاء التقرير');
+            const reportRows = rows.map(b => `<tr><td>${safe(b.ref)}</td><td>${safe(b.customer_name)}</td><td>${safe(b.event_date)}</td><td>${safe(b.shift)}</td><td>${safe(b.status)}</td><td>${formatLinaMoney(b.total_amount)}</td><td>${formatLinaMoney(b.deposit_amount)}</td></tr>`).join('');
+            reportWindow.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>تقرير حجوزات قاعة لينا</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#2a1614}h1{color:#5d0d18} .stats{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0}.stats div{border:1px solid #b59449;padding:12px;border-radius:8px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #ddd;padding:8px;text-align:right}th{background:#f6efdf}@media print{button{display:none}}</style><h1>قاعة الحفلات لينا — تقرير الحجوزات</h1><p>تاريخ إنشاء التقرير: ${new Date().toLocaleString('ar-DZ')}</p><div class="stats"><div>عدد الحجوزات: <b>${rows.length}</b></div><div>الإجمالي المدخل: <b>${formatLinaMoney(total)}</b></div><div>العربون: <b>${formatLinaMoney(deposits)}</b></div><div>المتبقي: <b>${formatLinaMoney(remaining)}</b></div></div><table><thead><tr><th>المرجع</th><th>الزبون</th><th>التاريخ</th><th>الفترة</th><th>الحالة</th><th>الإجمالي</th><th>العربون</th></tr></thead><tbody>${reportRows}</tbody></table><p>المبالغ المالية تعتمد فقط على البيانات التي أدخلتها الإدارة.</p><script>window.onload=()=>window.print()<\/script></html>`);
+            reportWindow.document.close();
+        }
+
+        function enableLinaAdminNotifications() {
+            if (!window.appState?.isAdmin) return showToast('هذه الخاصية متاحة للإدارة فقط');
+            if (!('Notification' in window)) return showToast('المتصفح لا يدعم إشعارات سطح المكتب');
+            Notification.requestPermission().then(permission => {
+                showToast(permission === 'granted' ? 'تم تفعيل إشعارات الطلبات الجديدة' : 'لم يتم السماح بالإشعارات');
+            });
+        }
+
+        function refreshMyBookings() {
+            if (!window.appState?.authUser) return showToast('سجّل الدخول أولاً لمتابعة حجوزاتك');
+            fetchRemoteBookingsFromSupabase().then(() => showToast('تم تحديث حالة حجوزاتك')).catch(() => showToast('تعذر تحديث الحجوزات حالياً'));
+        }
+
+        function initLinaRealtime() {
+            const client = getSupabaseClient();
+            if (!client || !window.appState?.isAdmin || window._linaRealtimeChannel) return;
+            window._linaRealtimeChannel = client.channel('lina-admin-booking-updates')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, payload => {
+                    const previous = new Set((window._linaAdminBookings || []).map(b => String(b.id)));
+                    loadAdminBookings(true).then(() => {
+                        const current = window._linaAdminBookings || [];
+                        const added = current.find(b => !previous.has(String(b.id)));
+                        if (added && 'Notification' in window && Notification.permission === 'granted') {
+                            new Notification('طلب حجز جديد — قاعة لينا', { body: 'طلب جديد: ' + (added.ref || 'LINA') });
+                        }
+                    });
+                }).subscribe();
+        }
+
         function exportLinaBookingsCSV() {
             if (!window.appState?.isAdmin) return;
             const rows = window._linaAdminBookings || [];
@@ -3166,6 +3289,46 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             else { showToast('تم تحديث حالة الحجز'); await loadAdminBookings(); }
         }
 
+        window.linaCalendarState = window.linaCalendarState || {
+            month: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+            bookedDates: new Set(),
+            selectedDate: ''
+        };
+
+        async function loadLinaAvailability() {
+            const client = getSupabaseClient();
+            if (!client) {
+                window.linaCalendarState.bookedDates = new Set();
+                buildQuickCalendar();
+                const box = document.getElementById('selected-date-slots');
+                if (box) box.textContent = 'التقويم يحتاج اتصال قاعدة البيانات لعرض المواعيد المحجوزة. يرجى التواصل مع الإدارة لتأكيد التوفر.';
+                return;
+            }
+            try {
+                const { data, error } = await client.from('booking_availability').select('event_date');
+                if (error) throw error;
+                window.linaCalendarState.bookedDates = new Set((data || []).map(row => String(row.event_date).slice(0,10)));
+                buildQuickCalendar();
+            } catch (error) {
+                buildQuickCalendar();
+                const box = document.getElementById('selected-date-slots');
+                if (box) box.textContent = 'تعذر تحديث التوفر حالياً. يرجى التواصل مع الإدارة لتأكيد الموعد.';
+                console.warn('LINA availability:', error.message);
+            }
+        }
+
+        function changeQuickCalendarMonth(offset) {
+            const state = window.linaCalendarState;
+            const next = new Date(state.month.getFullYear(), state.month.getMonth() + Number(offset || 0), 1);
+            const current = new Date(); current.setDate(1); current.setHours(0,0,0,0);
+            if (next < current || next > new Date(current.getFullYear() + 2, current.getMonth(), 1)) return;
+            state.month = next;
+            state.selectedDate = '';
+            const input = document.getElementById('booking-date');
+            if (input) input.value = '';
+            loadLinaAvailability();
+        }
+
         function buildQuickCalendar() {
             const grid = document.getElementById('quick-calendar-grid');
             const label = document.getElementById('calendar-month-label');
@@ -3173,13 +3336,13 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             const dateInput = document.getElementById('booking-date');
             if (!grid || !label) return;
 
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = now.getMonth();
-            label.textContent = now.toLocaleDateString('ar-DZ', { month: 'long', year: 'numeric' });
-
+            const state = window.linaCalendarState;
+            const year = state.month.getFullYear();
+            const month = state.month.getMonth();
+            label.textContent = state.month.toLocaleDateString('ar-DZ', { month: 'long', year: 'numeric' });
             const firstDay = new Date(year, month, 1).getDay();
             const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date(); today.setHours(0,0,0,0);
             grid.innerHTML = '';
 
             for (let i = 0; i < firstDay; i++) {
@@ -3191,23 +3354,36 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                const isBooked = day % 7 === 0;
+                const isBooked = state.bookedDates.has(iso);
+                const candidate = new Date(year, month, day); candidate.setHours(0,0,0,0);
+                const isPast = candidate < today;
+                const isSelected = state.selectedDate === iso;
                 btn.textContent = String(day);
-                btn.className = isBooked
-                    ? 'py-2 rounded-lg bg-red-100 text-red-700 font-bold cursor-not-allowed'
-                    : 'py-2 rounded-lg bg-cream hover:bg-burgundy hover:text-white text-espresso font-bold transition';
-
-                if (!isBooked) {
+                btn.disabled = isBooked || isPast;
+                btn.setAttribute('aria-label', `${iso} ${isBooked ? 'محجوز' : isPast ? 'تاريخ سابق' : 'متاح'}`);
+                btn.className = 'py-2 rounded-lg font-bold transition ' + (isSelected
+                    ? 'bg-gold text-white ring-2 ring-burgundy'
+                    : isBooked ? 'bg-red-100 text-red-700 cursor-not-allowed'
+                    : isPast ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                    : 'bg-emerald-50 text-emerald-800 hover:bg-burgundy hover:text-white');
+                if (!btn.disabled) {
                     btn.onclick = () => {
+                        state.selectedDate = iso;
                         if (dateInput) dateInput.value = iso;
-                        if (slotsBox) {
-                            slotsBox.innerHTML = `الموعد المختار: <strong dir="ltr">${iso}</strong> — الفترات المتاحة: <span class="text-burgundy font-bold">نهارية مع فطور وقهوة (10:00–17:00)</span> و <span class="text-burgundy font-bold">سهرة مع عشاء (16:00–21:00)</span>.`;
-                        }
+                        grid.querySelectorAll('button').forEach(b => {
+                            if (b.getAttribute('aria-label')?.startsWith(iso)) b.classList.add('bg-gold','text-white');
+                        });
+                        buildQuickCalendar();
+                        if (slotsBox) slotsBox.innerHTML = `التاريخ المختار: <strong dir="ltr">${iso}</strong><br>الفترتان المتاحتان مبدئياً: <strong>نهارية 10:00–17:00</strong> و<strong>سهرة 16:00–21:00</strong>.<br><span class="text-amber-800">التوفر النهائي يخضع لتأكيد الإدارة عند إرسال الطلب.</span>`;
+                        const shift = document.getElementById('booking-shift');
+                        if (shift) Array.from(shift.options).forEach(option => { option.disabled = option.value !== 'اليوم كامل' && !option.value.includes('اليوم'); });
                         showToast(`تم اختيار التاريخ ${iso}`);
                     };
                 }
                 grid.appendChild(btn);
             }
+            const minDate = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' });
+            if (dateInput) dateInput.min = minDate;
         }
 
         function openBookingReceipt(booking) {
@@ -3258,6 +3434,9 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 showToast('يرجى ملء جميع الحقول المطلوبة');
                 return;
             }
+
+            const todayLocal = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' });
+            if (date < todayLocal) { showToast('لا يمكن اختيار تاريخ سابق'); return; }
 
             const booking = {
                 ref: 'LINA-' + String(Math.floor(100000 + Math.random() * 900000)),
@@ -3898,8 +4077,15 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             try { initBrandLogo(); } catch (e) {}
             try { initTour360(); } catch (e) {}
             try { initGalleryImages(); } catch (e) {}
-            try { buildQuickCalendar(); } catch (e) {}
+            try { loadLinaAvailability(); } catch (e) {}
             try { renderReviews(); } catch (e) {}
+            window.addEventListener('focus', () => {
+                if (window.appState?.authUser) fetchRemoteBookingsFromSupabase().catch(() => {});
+                loadLinaAvailability();
+            });
+            window.setInterval(() => {
+                if (window.appState?.authUser && !window.appState?.isAdmin) fetchRemoteBookingsFromSupabase().catch(() => {});
+            }, 60000);
             try { renderUserBookings(); } catch (e) {}
             try { renderUserActivity(); } catch (e) {}
             try { initScrollAnimations(); } catch (e) {}
