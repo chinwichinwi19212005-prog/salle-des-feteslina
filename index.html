@@ -3087,6 +3087,10 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 if (session?.user) {
                     setTimeout(() => hydrateLinaAuth(session, session.user), 0);
                 } else if (event === 'SIGNED_OUT') {
+                    if (window._linaRealtimeChannel) {
+                        client.removeChannel(window._linaRealtimeChannel);
+                        window._linaRealtimeChannel = null;
+                    }
                     window.appState.authUser = null;
                     window.appState.user = null;
                     window.appState.isAdmin = false;
@@ -3375,8 +3379,6 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                         });
                         buildQuickCalendar();
                         if (slotsBox) slotsBox.innerHTML = `التاريخ المختار: <strong dir="ltr">${iso}</strong><br>الفترتان المتاحتان مبدئياً: <strong>نهارية 10:00–17:00</strong> و<strong>سهرة 16:00–21:00</strong>.<br><span class="text-amber-800">التوفر النهائي يخضع لتأكيد الإدارة عند إرسال الطلب.</span>`;
-                        const shift = document.getElementById('booking-shift');
-                        if (shift) Array.from(shift.options).forEach(option => { option.disabled = option.value !== 'اليوم كامل' && !option.value.includes('اليوم'); });
                         showToast(`تم اختيار التاريخ ${iso}`);
                     };
                 }
@@ -3456,6 +3458,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 if (window.appState.authUser) await fetchRemoteBookingsFromSupabase();
                 renderUserBookings();
                 logUserActivity(`إنشاء طلب حجز (${booking.ref}) ليوم ${booking.date}`);
+                await loadLinaAvailability();
                 openBookingReceipt(booking);
                 showToast('تم إرسال طلب الحجز وحفظه بنجاح');
             } catch (error) {
