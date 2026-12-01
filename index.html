@@ -235,14 +235,15 @@
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <!-- الهوية والشعار على اليمين -->
             <a href="#" class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl border-2 border-gold bg-white overflow-hidden flex items-center justify-center shadow-xs shrink-0">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-gold bg-white overflow-hidden flex items-center justify-center shadow-md ring-2 ring-gold/15 shrink-0">
                     <img
                         id="header-logo-img"
                         src="685714026_1339510734905002_1325819566736331605_n.jpg"
                         alt="شعار قاعة الحفلات لينا - Salle des Fêtes Lina"
                         class="w-full h-full object-contain p-0.5 block"
+                        onerror="this.classList.add('hidden'); document.getElementById('header-logo-fallback').classList.remove('hidden');"
                     >
-                    <span id="header-logo-fallback" class="hidden w-full h-full bg-burgundy text-gold-light font-serif text-xl font-bold flex items-center justify-center">
+                    <span id="header-logo-fallback" class="hidden w-full h-full bg-burgundy text-gold-light font-serif text-2xl font-bold flex items-center justify-center">
                         L
                     </span>
                 </div>
