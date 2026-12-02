@@ -61,7 +61,7 @@ async function logout(){await client.auth.signOut();customers=[];el('dashboard')
 async function loadCustomers(){
  el('status').textContent='جارٍ تحميل بيانات الحسابات...';
  const {data,error}=await client.rpc('admin_list_lina_customers');
- if(error){el('status').textContent='تعذر تحميل البيانات. تأكد من صلاحيات الإدارة ثم أعد المحاولة.';return}
+ if(error){console.error('LINA admin RPC error:',error);el('status').textContent='خطأ ('+(error.code||'بدون رمز')+'): '+(error.message||'تعذر تحميل البيانات')+(error.details?' — '+error.details:'');return}
  customers=data||[];el('total').textContent=customers.length;
  el('known').textContent=customers.filter(x=>x.device_type&&x.device_type!=='غير معروف').length;
  renderRows();el('status').textContent='تم تحميل البيانات بنجاح.';
