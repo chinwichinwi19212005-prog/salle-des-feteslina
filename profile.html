@@ -2,102 +2,184 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ملفي الشخصي | قاعة لينا</title>
+<meta name="theme-color" content="#4b192b">
+<title>حسابي | قاعة لينا</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--wine:#641f34;--wine-dark:#35121f;--gold:#d8b56d;--cream:#fbf6ec;--ink:#38252a}
 *{box-sizing:border-box}
-body{font-family:Tahoma,Arial,sans-serif;background:radial-gradient(circle at 10% 5%,rgba(216,181,109,.18),transparent 28%),linear-gradient(135deg,#fbf8f1 0%,#f3e9dc 55%,#f8f3eb 100%);color:var(--ink)}
-header{position:relative;overflow:hidden}
-header:after{content:"";position:absolute;width:340px;height:340px;border:1px solid rgba(216,181,109,.18);border-radius:50%;left:-90px;top:-210px;pointer-events:none}
-main{padding-top:30px!important;padding-bottom:48px!important}
-.panel{background:rgba(255,255,255,.94);border:1px solid rgba(216,181,109,.34);border-radius:22px;box-shadow:0 12px 34px rgba(61,25,36,.055);padding:22px;transition:transform .2s,box-shadow .2s}
-.panel:hover{box-shadow:0 16px 38px rgba(61,25,36,.09)}
-.section-kicker{font-size:11px;color:#9b7a48;font-weight:800;letter-spacing:.04em}
-.field-label{display:block;font-size:12px;color:#84747a;margin-bottom:5px}
-.field-value{font-size:14px;font-weight:700;color:#402330;overflow-wrap:anywhere}
-input{outline:none;transition:border-color .2s,box-shadow .2s}
-input:focus{border-color:var(--gold)!important;box-shadow:0 0 0 3px rgba(216,181,109,.18)}
-button,a{transition:all .2s}
-button:focus-visible,a:focus-visible{outline:3px solid rgba(216,181,109,.65);outline-offset:3px}
-.profile-nav a{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:13px;background:#fff;border:1px solid rgba(216,181,109,.3);font-size:12px;font-weight:800;color:var(--wine)}
-.profile-nav a:hover{background:#fbf4e8;transform:translateY(-1px)}
-.status-pill{border:1px solid #bbdfcb;background:#effaf3;color:#187447}
-.action-primary{background:linear-gradient(135deg,#6b263c,#421526);color:white;box-shadow:0 7px 16px rgba(100,31,52,.16)}
-.action-primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
-@media(max-width:640px){main{padding-top:18px!important}.panel{padding:17px;border-radius:18px}.profile-hero{align-items:flex-start!important}.profile-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.profile-nav a{justify-content:center;padding:10px 7px}.profile-hero h2{font-size:18px}}
+body{font-family:Tahoma,Arial,sans-serif;background:radial-gradient(circle at 8% 4%,rgba(216,181,109,.18),transparent 27%),linear-gradient(135deg,#fbf8f1 0%,#f3e9dc 55%,#f8f3eb 100%);color:var(--ink)}
+button,a,input{transition:all .2s}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid rgba(216,181,109,.65);outline-offset:3px}
+.panel{background:rgba(255,255,255,.96);border:1px solid rgba(216,181,109,.34);border-radius:22px;box-shadow:0 12px 34px rgba(61,25,36,.055);padding:22px}
+.kicker{font-size:10px;color:#9b7a48;font-weight:900;letter-spacing:.08em}
+.field{width:100%;border:1px solid #e8dfd2;background:#fffdfa;border-radius:12px;padding:12px;font-size:13px}
+.field:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,181,109,.16);outline:0}
+.primary{background:linear-gradient(135deg,#6b263c,#421526);color:white;box-shadow:0 7px 16px rgba(100,31,52,.16)}
+.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.nav-link{display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 12px;border-radius:13px;background:#fff;border:1px solid rgba(216,181,109,.3);font-size:12px;font-weight:800;color:var(--wine)}
+.nav-link:hover,.filter-btn:hover{background:#fbf4e8}
+.stat-card{border:1px solid #eee2d0;background:linear-gradient(145deg,#fff,#fbf6ec);border-radius:17px;padding:15px}
+.booking-card{border:1px solid #eadcc5;background:linear-gradient(110deg,#fffdfa,#fbf6ec);border-radius:17px;padding:16px}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:800}
+.pill-pending{background:#fff6df;color:#8a5b08;border:1px solid #f0d89b}
+.pill-confirmed{background:#eaf8ef;color:#187447;border:1px solid #b9e1c7}
+.pill-cancelled{background:#fff0ef;color:#a33832;border:1px solid #f0c4c0}
+.pill-other{background:#f2edf5;color:#67436f;border:1px solid #dfd1e4}
+.filter-btn{border:1px solid #eadcc5;color:#684052;background:white;border-radius:999px;padding:8px 13px;font-size:11px;font-weight:800}
+.filter-btn.active{background:#641f34;color:white;border-color:#641f34}
+.muted{color:#82747a}
+@media(max-width:640px){.panel{padding:16px;border-radius:18px}.mobile-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-card{align-items:flex-start}.stat-card{padding:12px}}
 </style>
 </head>
 <body class="min-h-screen">
-<header class="bg-gradient-to-l from-[#3b1422] via-[#6b2638] to-[#3b1422] text-white shadow-lg">
- <div class="max-w-6xl mx-auto px-4 py-5 flex justify-between items-center gap-3">
-  <div><p class="text-[#f4dfb0] text-xs">LINA • PERSONAL SPACE</p><h1 class="text-xl font-black mt-1">ملفي الشخصي</h1><p class="text-xs text-white/70 mt-1" id="subtitle">مساحتك الخاصة في قاعة لينا</p></div>
-  <a href="index.html" class="rounded-lg border border-[#d8b56d]/60 px-3 py-2 text-xs">العودة للموقع</a>
+<header class="bg-gradient-to-l from-[#35121f] via-[#6b2638] to-[#35121f] text-white shadow-lg">
+ <div class="max-w-6xl mx-auto px-4 py-5 flex items-center justify-between gap-3">
+  <div><p class="text-[#f4dfb0] text-[10px] font-bold tracking-widest">LINA • CUSTOMER SPACE</p><h1 class="text-xl font-black mt-1">حسابي الشخصي</h1><p class="text-xs text-white/70 mt-1">كل معلوماتك وحجوزاتك في مكان واحد</p></div>
+  <a href="index.html" class="rounded-xl border border-[#d8b56d]/60 px-3 py-2 text-xs hover:bg-white/10">العودة للموقع ↗</a>
  </div>
 </header>
 <main class="max-w-6xl mx-auto px-4 py-6 space-y-4">
- <section id="login" class="panel text-center">
-  <h2 class="font-black text-[#641f34]">يجب تسجيل الدخول أولاً</h2><p class="text-sm text-gray-500 mt-2">افتح حسابك من الموقع ثم ارجع إلى هذه الصفحة.</p><a href="index.html?auth=login#auth-modal" class="inline-block mt-4 rounded-xl bg-[#641f34] text-white px-5 py-3 text-sm">فتح نافذة تسجيل الدخول</a>
+ <section id="login" class="panel text-center py-12">
+  <div class="text-4xl mb-3">🔐</div><h2 class="font-black text-[#641f34] text-lg">سجّل الدخول لفتح حسابك</h2>
+  <p class="text-sm muted mt-2">قم بتسجيل الدخول من الموقع، ثم ارجع إلى صفحة حسابك.</p>
+  <a href="index.html?auth=login#auth-modal" class="inline-block mt-5 rounded-xl primary px-6 py-3 text-sm font-bold">تسجيل الدخول</a>
  </section>
  <section id="content" class="hidden space-y-4">
-  <div class="profile-hero panel flex items-center gap-5">
-   <div id="avatar" class="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#7b3048] to-[#35121f] text-[#f4dfb0] flex items-center justify-center text-3xl font-black shadow-lg ring-4 ring-[#f4ead7]">L</div>
-   <div class="min-w-0 flex-1"><p class="text-xs text-gray-500">مرحباً بك</p><h2 id="name-heading" class="text-xl font-black text-[#641f34] truncate">—</h2><p id="role-label" class="text-xs text-gray-500 mt-1">حساب زبون</p></div>
-   <span class="status-pill rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap">حساب نشط</span>
-  </div>
-  <nav class="profile-nav grid grid-cols-2 md:grid-cols-4 gap-3"><a href="#personal-section">◈ المعلومات الشخصية</a><a href="#security-section">♧ أمان الحساب</a><a href="#bookings-section">▣ الحجوزات</a><a href="#contact-section">✉ التواصل</a></nav>
-  <div class="grid md:grid-cols-2 gap-4">
-   <section id="personal-section" class="panel space-y-4">
-    <div class="flex justify-between items-center"><div><p class="section-kicker">PERSONAL INFORMATION</p><h3 class="font-black text-[#641f34] text-lg">المعلومات الشخصية</h3></div><button id="edit-toggle" class="text-xs font-bold text-[#641f34] underline">تعديل البيانات</button></div>
-    <div id="details" class="grid sm:grid-cols-2 gap-4 text-sm">
-     <div><p class="text-xs text-gray-500">الاسم الكامل</p><strong id="full-name">—</strong></div>
-     <div><p class="text-xs text-gray-500">البريد الإلكتروني</p><strong id="email" dir="ltr" class="inline-block">—</strong></div>
-     <div><p class="text-xs text-gray-500">رقم الهاتف</p><strong id="phone" dir="ltr" class="inline-block">—</strong></div>
-     <div><p class="text-xs text-gray-500">المدينة / الحي</p><strong id="city">—</strong></div>
-     <div><p class="text-xs text-gray-500">تاريخ إنشاء الحساب</p><strong id="created">—</strong></div>
-    </div>
-    <form id="edit-form" class="hidden space-y-2">
-     <label class="block text-xs">الاسم الكامل<input id="f-name" required maxlength="100" class="mt-1 w-full rounded-xl border border-[#e8dfd2] bg-[#fffdfa] p-3 text-sm"></label>
-     <label class="block text-xs">رقم الهاتف<input id="f-phone" maxlength="30" class="mt-1 w-full rounded-xl border border-[#e8dfd2] bg-[#fffdfa] p-3 text-sm" dir="ltr"></label>
-     <label class="block text-xs">المدينة / الحي<input id="f-city" maxlength="100" class="mt-1 w-full rounded-lg border p-2.5 text-sm"></label>
-     <button class="w-full rounded-lg action-primary rounded-xl text-white py-3 text-sm font-bold">حفظ التعديلات</button>
-     <p id="edit-status" class="text-xs"></p>
-    </form>
-   </section>
-   <section id="security-section" class="panel space-y-4">
-    <div><p class="section-kicker">ACCOUNT SECURITY</p><h3 class="font-black text-[#641f34] text-lg">أمان الحساب</h3></div>
-    <p class="text-xs text-gray-500">يمكنك تحديث كلمة المرور الخاصة بحسابك.</p>
-    <form id="password-form" class="space-y-2">
-     <label class="block text-xs">كلمة المرور الجديدة<input id="new-password" type="password" minlength="8" required autocomplete="new-password" class="mt-1 w-full rounded-lg border p-2.5 text-sm" dir="ltr"></label>
-     <label class="block text-xs">تأكيد كلمة المرور<input id="confirm-password" type="password" minlength="8" required autocomplete="new-password" class="mt-1 w-full rounded-lg border p-2.5 text-sm" dir="ltr"></label>
-     <button class="rounded-xl border border-[#d8b56d] bg-[#fbf6ec] text-[#641f34] px-4 py-2.5 text-xs font-bold">تحديث كلمة المرور</button><p id="password-status" class="text-xs"></p>
-    </form>
-    <div class="pt-3 border-t"><button id="logout" class="rounded-xl bg-[#f5eee5] text-[#641f34] px-4 py-2.5 text-xs font-bold hover:bg-[#eee1d1]">تسجيل الخروج</button></div>
-   </section>
-  </div>
+  <section class="panel hero-card flex items-center gap-4">
+   <div id="avatar" class="w-[68px] h-[68px] shrink-0 rounded-2xl bg-gradient-to-br from-[#7b3048] to-[#35121f] text-[#f4dfb0] flex items-center justify-center text-2xl font-black shadow-lg ring-4 ring-[#f4ead7]">L</div>
+   <div class="min-w-0 flex-1"><p class="text-xs muted">مرحباً بك في قاعة لينا</p><h2 id="name-heading" class="text-xl font-black text-[#641f34] truncate">—</h2><p id="email-heading" class="text-xs muted mt-1 truncate" dir="ltr">—</p></div>
+   <span class="pill pill-confirmed whitespace-nowrap">● حسابك نشط</span>
+  </section>
+  <nav class="mobile-nav grid grid-cols-2 md:grid-cols-4 gap-2">
+   <a class="nav-link" href="#overview">⌂ نظرة عامة</a><a class="nav-link" href="#personal-section">♙ معلوماتي</a><a class="nav-link" href="#bookings-section">▣ حجوزاتي</a><a class="nav-link" href="#security-section">♧ الأمان</a>
+  </nav>
+  <section id="overview" class="space-y-3">
+   <div class="flex items-center justify-between"><div><p class="kicker">YOUR ACTIVITY</p><h3 class="font-black text-[#641f34] text-lg">ملخص حسابك</h3></div><button id="refresh-all" class="text-xs text-[#641f34] underline">↻ تحديث البيانات</button></div>
+   <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <div class="stat-card"><p class="text-xs muted">إجمالي الحجوزات</p><p id="stat-total" class="text-2xl font-black text-[#641f34] mt-2">—</p></div>
+    <div class="stat-card"><p class="text-xs muted">حجوزات مؤكدة</p><p id="stat-confirmed" class="text-2xl font-black text-emerald-700 mt-2">—</p></div>
+    <div class="stat-card"><p class="text-xs muted">قيد المتابعة</p><p id="stat-pending" class="text-2xl font-black text-amber-700 mt-2">—</p></div>
+    <div class="stat-card"><p class="text-xs muted">حجوزات ملغاة</p><p id="stat-cancelled" class="text-2xl font-black text-rose-700 mt-2">—</p></div>
+   </div>
+  </section>
+  <section id="personal-section" class="panel space-y-4">
+   <div class="flex justify-between items-center gap-2"><div><p class="kicker">PERSONAL INFORMATION</p><h3 class="font-black text-[#641f34] text-lg">المعلومات الشخصية</h3></div><button id="edit-toggle" class="text-xs font-bold text-[#641f34] underline">تعديل المعلومات</button></div>
+   <div id="details" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div><p class="text-xs muted mb-1">الاسم الكامل</p><strong id="full-name" class="text-sm">—</strong></div>
+    <div><p class="text-xs muted mb-1">البريد الإلكتروني</p><strong id="email" dir="ltr" class="inline-block text-sm">—</strong></div>
+    <div><p class="text-xs muted mb-1">رقم الهاتف</p><strong id="phone" dir="ltr" class="inline-block text-sm">—</strong></div>
+    <div><p class="text-xs muted mb-1">المدينة / الحي</p><strong id="city" class="text-sm">—</strong></div>
+    <div><p class="text-xs muted mb-1">تاريخ إنشاء الحساب</p><strong id="created" class="text-sm">—</strong></div>
+   </div>
+   <form id="edit-form" class="hidden grid sm:grid-cols-2 gap-3">
+    <label class="text-xs font-bold">الاسم الكامل<input id="f-name" required maxlength="100" class="field mt-1"></label>
+    <label class="text-xs font-bold">رقم الهاتف<input id="f-phone" maxlength="30" inputmode="tel" class="field mt-1" dir="ltr"></label>
+    <label class="text-xs font-bold sm:col-span-2">المدينة / الحي<input id="f-city" maxlength="100" class="field mt-1"></label>
+    <div class="sm:col-span-2 flex flex-wrap gap-2"><button class="primary rounded-xl px-5 py-3 text-xs font-bold">حفظ التغييرات</button><button type="button" id="cancel-edit" class="rounded-xl border px-5 py-3 text-xs font-bold">إلغاء</button></div>
+    <p id="edit-status" class="text-xs sm:col-span-2" aria-live="polite"></p>
+   </form>
+   <p class="text-[11px] muted border-t pt-3">لتغيير البريد الإلكتروني، تواصل مع الإدارة حتى يتم تحديثه بطريقة آمنة.</p>
+  </section>
   <section id="bookings-section" class="panel space-y-4">
-   <div class="flex justify-between items-center"><div><p class="section-kicker">BOOKING HISTORY</p><h3 class="font-black text-[#641f34] text-lg">حجوزاتي</h3></div><button id="refresh" class="text-xs text-[#641f34] underline">تحديث</button></div>
-   <div id="bookings" class="space-y-2"><p class="text-xs text-gray-500">جارٍ تحميل الحجوزات...</p></div>
+   <div class="flex items-center justify-between gap-2"><div><p class="kicker">BOOKING HISTORY</p><h3 class="font-black text-[#641f34] text-lg">حجوزاتي</h3><p class="text-xs muted mt-1">تابع تفاصيل طلباتك وحالة كل حجز</p></div><span id="booking-count" class="text-xs muted">0 حجز</span></div>
+   <div class="flex flex-wrap gap-2" id="booking-filters">
+    <button class="filter-btn active" data-filter="all">الكل</button><button class="filter-btn" data-filter="upcoming">القادمة</button><button class="filter-btn" data-filter="confirmed">المؤكدة</button><button class="filter-btn" data-filter="pending">قيد المتابعة</button><button class="filter-btn" data-filter="cancelled">الملغاة</button><button class="filter-btn" data-filter="past">السابقة</button>
+   </div>
+   <div id="bookings" class="space-y-3"><p class="text-xs muted">جارٍ تحميل الحجوزات...</p></div>
   </section>
-  <section id="contact-section" class="panel">
-   <p class="section-kicker">SUPPORT</p><h3 class="font-black text-[#641f34] text-lg mb-2">التواصل مع الإدارة</h3><p class="text-sm text-gray-600">يمكنك مراسلة فريق قاعة لينا من نافذة «حسابي» في الصفحة الرئيسية.</p><a href="index.html#booking" class="inline-block mt-3 text-xs font-bold text-[#641f34] underline">العودة إلى منصة الحجز</a>
+  <section id="security-section" class="panel space-y-4">
+   <div><p class="kicker">ACCOUNT SECURITY</p><h3 class="font-black text-[#641f34] text-lg">أمان الحساب</h3></div>
+   <div class="rounded-xl bg-[#fbf6ec] p-3 text-xs text-[#715b4d]">اختر كلمة مرور قوية لا تستخدمها في مواقع أخرى. يجب أن تتكون من 8 أحرف على الأقل.</div>
+   <form id="password-form" class="grid sm:grid-cols-2 gap-3">
+    <label class="text-xs font-bold">كلمة المرور الجديدة<input id="new-password" type="password" minlength="8" required autocomplete="new-password" class="field mt-1" dir="ltr"></label>
+    <label class="text-xs font-bold">تأكيد كلمة المرور<input id="confirm-password" type="password" minlength="8" required autocomplete="new-password" class="field mt-1" dir="ltr"></label>
+    <div class="sm:col-span-2 flex flex-wrap items-center gap-3"><button class="rounded-xl border border-[#d8b56d] bg-[#fbf6ec] text-[#641f34] px-5 py-3 text-xs font-bold">تحديث كلمة المرور</button><p id="password-status" class="text-xs" aria-live="polite"></p></div>
+   </form>
+   <div class="border-t pt-4 flex flex-wrap items-center justify-between gap-3"><div><p class="font-bold text-sm text-[#641f34]">تسجيل الخروج</p><p class="text-xs muted mt-1">إنهاء الجلسة على هذا الجهاز</p></div><button id="logout" class="rounded-xl bg-[#f5eee5] text-[#641f34] px-5 py-3 text-xs font-bold hover:bg-[#eee1d1]">تسجيل الخروج</button></div>
   </section>
+  <section class="panel flex flex-wrap items-center justify-between gap-3"><div><p class="kicker">LINA SUPPORT</p><h3 class="font-black text-[#641f34]">هل تحتاج إلى مساعدة؟</h3><p class="text-xs muted mt-1">فريق قاعة لينا جاهز لمساعدتك بخصوص حسابك أو حجوزاتك.</p></div><a href="index.html#booking" class="primary rounded-xl px-5 py-3 text-xs font-bold">العودة للحجز</a></section>
  </section>
- <p id="global-status" class="text-center text-xs text-gray-500"></p>
+ <p id="global-status" class="text-center text-xs muted" aria-live="polite"></p>
 </main>
 <script>
 const client=supabase.createClient('https://qxnsmeoyaryfhxggbfpk.supabase.co','sb_publishable_345s3b18qIXf8eXya9Gn9Q_LftCF6_a');
-const $=id=>document.getElementById(id);let currentUser=null,profile={};
+const $=id=>document.getElementById(id);
+let currentUser=null,profile={},allBookings=[],activeFilter='all';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function statusText(s){const v=String(s||'').toLowerCase();if(v.includes('إلغاء')||v.includes('ملغ'))return 'ملغى';if(v.includes('تأكيد')||v.includes('مؤكد'))return 'مؤكد';if(v.includes('رفض'))return 'مرفوض';return s||'قيد المتابعة'}
+function statusClass(s){const t=statusText(s);return t==='ملغى'||t==='مرفوض'?'pill-cancelled':t==='مؤكد'?'pill-confirmed':t.includes('انتظار')||t.includes('متابعة')||t.includes('عربون')?'pill-pending':'pill-other'}
+function isCancelled(s){return ['ملغى','مرفوض'].includes(statusText(s))}
+function isConfirmed(s){return statusText(s)==='مؤكد'}
+function isPast(b){return !!b.event_date&&b.event_date<new Date().toISOString().slice(0,10)}
+function formatDate(v){if(!v)return 'غير محدد';const d=new Date(v+'T00:00:00');return Number.isNaN(d.getTime())?esc(v):d.toLocaleDateString('ar-DZ',{year:'numeric',month:'long',day:'numeric'})}
+function money(v){if(v===null||v===undefined||v==='')return 'غير محدد';return Number(v).toLocaleString('ar-DZ')+' دج'}
 function showStatus(id,msg,ok=false){$(id).textContent=msg;$(id).className='text-xs '+(ok?'text-emerald-700':'text-red-700')}
-function paint(){const n=profile.full_name||currentUser.email||'مستخدم لينا';$('avatar').textContent=n.trim().charAt(0).toUpperCase();$('name-heading').textContent=n;$('full-name').textContent=profile.full_name||'غير محدد';$('email').textContent=currentUser.email||'—';$('phone').textContent=profile.phone||'غير محدد';$('city').textContent=profile.city||'غير محدد';$('created').textContent=currentUser.created_at?new Date(currentUser.created_at).toLocaleDateString('ar-DZ'):'—';$('f-name').value=profile.full_name||'';$('f-phone').value=profile.phone||'';$('f-city').value=profile.city||''}
-async function loadBookings(){const box=$('bookings');box.innerHTML='<p class="text-xs text-gray-500">جارٍ تحميل الحجوزات...</p>';const {data,error}=await client.from('bookings').select('ref,event_date,event_type,shift,status').eq('user_id',currentUser.id).order('id',{ascending:false}).limit(50);if(error){box.textContent='تعذر تحميل الحجوزات حالياً.';return}if(!data?.length){box.innerHTML='<p class="text-xs text-gray-500">لا توجد حجوزات مسجلة في حسابك حالياً.</p>';return}box.innerHTML=data.map(b=>'<article class="rounded-2xl border border-[#eadcc5] bg-gradient-to-l from-[#fffdfa] to-[#fbf6ec] p-4 flex flex-wrap justify-between gap-2"><div><strong class="text-sm text-[#641f34]">حجز '+esc(b.ref||'—')+'</strong><p class="text-xs text-gray-600 mt-1">'+esc(b.event_type||'مناسبة')+' • '+esc(b.shift||'')+'</p><p class="text-xs text-gray-500 mt-1">'+esc(b.event_date||'—')+'</p></div><span class="text-xs font-bold">'+esc(b.status||'قيد المراجعة')+'</span></article>').join('')}
-async function init(){const {data:{session}}=await client.auth.getSession();if(!session?.user){$('login').classList.remove('hidden');return}currentUser=session.user;const {data:p}=await client.from('profiles').select('full_name,phone,email,city').eq('user_id',currentUser.id).maybeSingle();profile=p||{};if(!profile.full_name)profile.full_name=currentUser.user_metadata?.full_name||'';if(!profile.phone)profile.phone=currentUser.user_metadata?.phone||'';if(!profile.city)profile.city=currentUser.user_metadata?.city||'';$('login').classList.add('hidden');$('content').classList.remove('hidden');$('role-label').textContent=currentUser.app_metadata?.role==='admin'?'حساب إدارة • صلاحيات المدير':'حساب زبون';$('subtitle').textContent=currentUser.app_metadata?.role==='admin'?'الملف الشخصي لحساب الإدارة':'مساحتك الخاصة في قاعة لينا';paint();await loadBookings()}
-$('edit-toggle').onclick=()=>{$('details').classList.toggle('hidden');$('edit-form').classList.toggle('hidden')};
-$('edit-form').onsubmit=async e=>{e.preventDefault();const full_name=$('f-name').value.trim(),phone=$('f-phone').value.trim(),city=$('f-city').value.trim();if(full_name.length<2){showStatus('edit-status','يرجى إدخال الاسم الكامل.');return}const {error}=await client.from('profiles').upsert({user_id:currentUser.id,username:currentUser.email||currentUser.id,full_name,phone,email:currentUser.email||'',city,device_type:deviceType()},{onConflict:'user_id'});if(error){showStatus('edit-status','تعذر حفظ البيانات: '+error.message);return}const {error:authError}=await client.auth.updateUser({data:{full_name,phone,city}});if(authError){showStatus('edit-status','حُفظت بيانات الملف، لكن تعذر تحديث بيانات الحساب: '+authError.message);return}profile={...profile,full_name,phone,city};paint();$('details').classList.remove('hidden');$('edit-form').classList.add('hidden');showStatus('global-status','تم حفظ معلوماتك بنجاح.',true)};
-$('password-form').onsubmit=async e=>{e.preventDefault();const a=$('new-password').value,b=$('confirm-password').value;if(a.length<8||a!==b){showStatus('password-status','تأكد من تطابق كلمتي المرور وأنهما 8 أحرف على الأقل.');return}const {error}=await client.auth.updateUser({password:a});if(error){showStatus('password-status','تعذر تحديث كلمة المرور: '+error.message);return}$('password-form').reset();showStatus('password-status','تم تحديث كلمة المرور بنجاح.',true)};
-$('refresh').onclick=loadBookings;$('logout').onclick=async()=>{await client.auth.signOut();location.href='index.html'};function deviceType(){const u=navigator.userAgent||'';return /iPhone|iPad/i.test(u)?'iPhone/iPad':/Android/i.test(u)?'Android':/Windows/i.test(u)?'Windows':/Mac/i.test(u)?'Mac':'غير معروف'}
-init().catch(e=>{console.error(e);showStatus('global-status','حدث خطأ أثناء تحميل الملف الشخصي. حدّث الصفحة أو أعد تسجيل الدخول.');});
+function deviceType(){const u=navigator.userAgent||'';return /iPhone|iPad/i.test(u)?'iPhone/iPad':/Android/i.test(u)?'Android':/Windows/i.test(u)?'Windows':/Mac/i.test(u)?'Mac':'غير معروف'}
+function paintProfile(){
+ const n=profile.full_name||currentUser.email||'عميل لينا';$('avatar').textContent=(n.trim()[0]||'L').toUpperCase();$('name-heading').textContent=n;$('email-heading').textContent=currentUser.email||'—';$('full-name').textContent=profile.full_name||'غير محدد';$('email').textContent=currentUser.email||'—';$('phone').textContent=profile.phone||'غير محدد';$('city').textContent=profile.city||'غير محدد';$('created').textContent=currentUser.created_at?new Date(currentUser.created_at).toLocaleDateString('ar-DZ'):'—';$('f-name').value=profile.full_name||'';$('f-phone').value=profile.phone||'';$('f-city').value=profile.city||'';
+}
+function renderStats(){
+ const total=allBookings.length,confirmed=allBookings.filter(b=>isConfirmed(b.status)).length,cancelled=allBookings.filter(b=>isCancelled(b.status)).length,pending=total-confirmed-cancelled;
+ $('stat-total').textContent=total;$('stat-confirmed').textContent=confirmed;$('stat-pending').textContent=pending;$('stat-cancelled').textContent=cancelled;$('booking-count').textContent=total+' حجز';
+}
+function renderBookings(){
+ const box=$('bookings');let rows=allBookings.filter(b=>{
+  if(activeFilter==='upcoming')return !isPast(b)&&!isCancelled(b.status);
+  if(activeFilter==='past')return isPast(b);
+  if(activeFilter==='confirmed')return isConfirmed(b.status);
+  if(activeFilter==='pending')return !isConfirmed(b.status)&&!isCancelled(b.status);
+  if(activeFilter==='cancelled')return isCancelled(b.status);
+  return true;
+ });
+ document.querySelectorAll('[data-filter]').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===activeFilter));
+ if(!rows.length){box.innerHTML='<div class="rounded-2xl border border-dashed border-[#decdaF] p-8 text-center"><div class="text-3xl mb-2">▤</div><p class="font-bold text-sm text-[#641f34]">لا توجد حجوزات في هذا التصنيف</p><p class="text-xs muted mt-1">ستظهر حجوزاتك هنا عند إرسال طلب جديد.</p><a href="index.html#booking" class="inline-block mt-4 text-xs font-bold text-[#641f34] underline">إنشاء طلب حجز</a></div>';return}
+ box.innerHTML=rows.map((b,i)=>{
+  const status=statusText(b.status),guest=b.guest_count?esc(b.guest_count)+' مدعو':'غير محدد',ref=esc(b.ref||('LINA-'+b.id)),notes=b.notes?'<p class="text-xs muted mt-2 border-t pt-2">ملاحظات: '+esc(b.notes)+'</p>':'';
+  return '<article class="booking-card"><div class="flex flex-wrap justify-between items-start gap-3"><div class="min-w-0"><p class="text-[10px] muted">رقم الطلب</p><h4 class="font-black text-[#641f34] text-sm mt-1">'+ref+'</h4><p class="text-xs text-gray-600 mt-2">'+esc(b.event_type||'مناسبة')+' • '+esc(b.shift||'')+'</p></div><span class="pill '+statusClass(b.status)+'">'+esc(status)+'</span></div><div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4"><div><p class="text-[10px] muted">تاريخ المناسبة</p><p class="text-xs font-bold mt-1">'+formatDate(b.event_date)+'</p></div><div><p class="text-[10px] muted">عدد المدعوين</p><p class="text-xs font-bold mt-1">'+guest+'</p></div><div><p class="text-[10px] muted">المبلغ الإجمالي</p><p class="text-xs font-bold mt-1">'+money(b.total_amount)+'</p></div><div><p class="text-[10px] muted">العربون المسجل</p><p class="text-xs font-bold mt-1">'+money(b.deposit_amount)+'</p></div></div>'+notes+'<p class="text-[10px] muted mt-3">تاريخ إرسال الطلب: '+(b.created_at?new Date(b.created_at).toLocaleDateString('ar-DZ'):'غير متوفر')+'</p></article>';
+ }).join('');
+}
+async function loadBookings(){
+ $('bookings').innerHTML='<p class="text-xs muted">جارٍ تحميل الحجوزات...</p>';
+ const {data,error}=await client.from('bookings').select('id,ref,event_date,event_type,shift,status,created_at,guest_count,total_amount,deposit_amount,notes').eq('user_id',currentUser.id).order('id',{ascending:false}).limit(100);
+ if(error){$('bookings').textContent='تعذر تحميل الحجوزات حالياً. حاول تحديث الصفحة.';console.error(error);return}
+ allBookings=data||[];renderStats();renderBookings();
+}
+async function init(){
+ const {data,error}=await client.auth.getSession();if(error)throw error;
+ if(!data.session?.user){$('login').classList.remove('hidden');return}
+ currentUser=data.session.user;
+ const {data:p,error:profileError}=await client.from('profiles').select('full_name,phone,email,city').eq('user_id',currentUser.id).maybeSingle();
+ if(profileError)console.warn('Profile read:',profileError.message);
+ profile=p||{};
+ if(!profile.full_name)profile.full_name=currentUser.user_metadata?.full_name||'';
+ if(!profile.phone)profile.phone=currentUser.user_metadata?.phone||'';
+ if(!profile.city)profile.city=currentUser.user_metadata?.city||'';
+ $('login').classList.add('hidden');$('content').classList.remove('hidden');paintProfile();await loadBookings();
+}
+$('edit-toggle').onclick=()=>{$('details').classList.add('hidden');$('edit-form').classList.remove('hidden');$('f-name').focus()};
+$('cancel-edit').onclick=()=>{$('edit-form').classList.add('hidden');$('details').classList.remove('hidden');paintProfile();showStatus('edit-status','')};
+$('edit-form').onsubmit=async e=>{
+ e.preventDefault();const full_name=$('f-name').value.trim(),phone=$('f-phone').value.trim(),city=$('f-city').value.trim();
+ if(full_name.length<2){showStatus('edit-status','يرجى إدخال الاسم الكامل بشكل صحيح.');return}
+ const {error}=await client.from('profiles').upsert({user_id:currentUser.id,username:currentUser.email||currentUser.id,full_name,phone,email:currentUser.email||'',city,device_type:deviceType()},{onConflict:'user_id'});
+ if(error){showStatus('edit-status','تعذر حفظ المعلومات: '+error.message);return}
+ const {error:authError}=await client.auth.updateUser({data:{full_name,phone,city}});
+ if(authError){showStatus('edit-status','تم حفظ الملف، لكن تعذر مزامنة بيانات الحساب: '+authError.message);return}
+ profile={...profile,full_name,phone,city};paintProfile();$('edit-form').classList.add('hidden');$('details').classList.remove('hidden');showStatus('global-status','تم تحديث معلومات حسابك بنجاح.',true);
+};
+$('password-form').onsubmit=async e=>{
+ e.preventDefault();const a=$('new-password').value,b=$('confirm-password').value;
+ if(a.length<8||a!==b){showStatus('password-status','تأكد من تطابق كلمتي المرور وأنهما 8 أحرف على الأقل.');return}
+ const {error}=await client.auth.updateUser({password:a});
+ if(error){showStatus('password-status','تعذر تحديث كلمة المرور: '+error.message);return}
+ $('password-form').reset();showStatus('password-status','تم تحديث كلمة المرور بنجاح.',true);
+};
+$('booking-filters').addEventListener('click',e=>{const btn=e.target.closest('[data-filter]');if(!btn)return;activeFilter=btn.dataset.filter;renderBookings()});
+$('refresh-all').onclick=async()=>{const {data:{user},error}=await client.auth.getUser();if(error||!user){location.href='index.html?auth=login#auth-modal';return}currentUser=user;const {data:p}=await client.from('profiles').select('full_name,phone,email,city').eq('user_id',currentUser.id).maybeSingle();profile=p||profile;paintProfile();await loadBookings();showStatus('global-status','تم تحديث بيانات الحساب والحجوزات.',true)};
+$('logout').onclick=async()=>{const {error}=await client.auth.signOut();if(error){showStatus('global-status','تعذر تسجيل الخروج. حاول مرة أخرى.');return}location.href='index.html'};
+init().catch(e=>{console.error(e);showStatus('global-status','حدث خطأ أثناء تحميل الحساب. حدّث الصفحة أو أعد تسجيل الدخول.')});
 </script>
-</body></html>
+</body>
+</html>
