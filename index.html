@@ -2066,8 +2066,8 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
 
                     <div>
                         <label class="block text-xs font-bold text-espresso mb-1">عدد المدعوين</label>
-                        <input id="booking-guest-count" type="number" min="1" max="400" step="1" required inputmode="numeric" placeholder="أدخل العدد المتوقع للمدعوين" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/40 bg-cream/50 text-xs focus:outline-none focus:border-burgundy">
-                        <p class="mt-1 text-[10px] text-espresso/60">العدد من 1 إلى 400 مدعو.</p>
+                        <input id="booking-guest-count" type="number" min="1" max="500" step="1" required inputmode="numeric" placeholder="أدخل العدد المتوقع للمدعوين" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/40 bg-cream/50 text-xs focus:outline-none focus:border-burgundy">
+                        <p class="mt-1 text-[10px] text-espresso/60">العدد من 1 إلى 500 مدعو.</p>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -3539,7 +3539,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                     <div class="text-xs">${escapeLinaText(b.event_date)} • ${escapeLinaText(b.event_type || '')} • ${escapeLinaText(b.shift || '')}</div>
                     <div class="grid grid-cols-2 gap-2">
                         <label class="text-[10px]">عدد المدعوين
-                            <input id="admin-guests-${i}" type="number" min="1" max="400" value="${b.guest_count ?? ''}" placeholder="غير مدخل" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-gold/40 bg-white text-xs">
+                            <input id="admin-guests-${i}" type="number" min="1" max="500" value="${b.guest_count ?? ''}" placeholder="غير مدخل" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-gold/40 bg-white text-xs">
                         </label>
                         <label class="text-[10px]">السعر الإجمالي (دج)
                             <input id="admin-total-${i}" type="number" min="0" step="100" value="${b.total_amount ?? ''}" placeholder="غير مدخل" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-gold/40 bg-white text-xs">
@@ -3613,7 +3613,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             const total = totalRaw === '' ? null : Number(totalRaw);
             const deposit = depositRaw === '' ? null : Number(depositRaw);
             const guests = guestsRaw === '' ? null : Number(guestsRaw);
-            if (guests !== null && (!Number.isInteger(guests) || guests < 1 || guests > 400)) return showToast('عدد المدعوين يجب أن يكون بين 1 و400');
+            if (guests !== null && (!Number.isInteger(guests) || guests < 1 || guests > 500)) return showToast('عدد المدعوين يجب أن يكون بين 1 و500');
             if ((total !== null && (!Number.isFinite(total) || total < 0)) || (deposit !== null && (!Number.isFinite(deposit) || deposit < 0))) return showToast('تحقق من المبالغ المدخلة');
             if (total !== null && deposit !== null && deposit > total) return showToast('العربون لا يمكن أن يتجاوز السعر الإجمالي');
             const notes = read('admin-notes-' + index).trim();
@@ -3863,8 +3863,8 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 showToast('يرجى ملء جميع الحقول المطلوبة');
                 return;
             }
-            if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 400) {
-                showToast('عدد المدعوين يجب أن يكون بين 1 و400');
+            if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 500) {
+                showToast('عدد المدعوين يجب أن يكون بين 1 و500');
                 return;
             }
 
