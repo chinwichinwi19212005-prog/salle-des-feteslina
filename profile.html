@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ملفي الشخصي | قاعة لينا</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>:root{--wine:#641f34;--gold:#d8b56d;--cream:#fbf6ec}body{font-family:Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#fbf6ec,#f2e6d4);color:#38252a}</style>
+</head>
+<body class="min-h-screen">
+<header class="bg-gradient-to-l from-[#3b1422] via-[#6b2638] to-[#3b1422] text-white shadow-lg">
+ <div class="max-w-4xl mx-auto px-4 py-5 flex justify-between items-center gap-3">
+  <div><p class="text-[#f4dfb0] text-xs">LINA • PERSONAL SPACE</p><h1 class="text-xl font-black mt-1">ملفي الشخصي</h1><p class="text-xs text-white/70 mt-1" id="subtitle">مساحتك الخاصة في قاعة لينا</p></div>
+  <a href="index.html" class="rounded-lg border border-[#d8b56d]/60 px-3 py-2 text-xs">العودة للموقع</a>
+ </div>
+</header>
+<main class="max-w-4xl mx-auto px-4 py-6 space-y-4">
+ <section id="login" class="bg-white rounded-2xl p-6 shadow border border-[#d8b56d]/40 text-center">
+  <h2 class="font-black text-[#641f34]">يجب تسجيل الدخول أولاً</h2><p class="text-sm text-gray-500 mt-2">افتح حسابك من الموقع ثم ارجع إلى هذه الصفحة.</p><a href="index.html" class="inline-block mt-4 rounded-xl bg-[#641f34] text-white px-5 py-3 text-sm">الذهاب إلى تسجيل الدخول</a>
+ </section>
+ <section id="content" class="hidden space-y-4">
+  <div class="bg-white rounded-2xl border border-[#d8b56d]/40 shadow-sm p-5 flex items-center gap-4">
+   <div id="avatar" class="w-16 h-16 rounded-full bg-[#641f34] text-[#f4dfb0] flex items-center justify-center text-2xl font-black">L</div>
+   <div class="min-w-0 flex-1"><p class="text-xs text-gray-500">مرحباً بك</p><h2 id="name-heading" class="text-xl font-black text-[#641f34] truncate">—</h2><p id="role-label" class="text-xs text-gray-500 mt-1">حساب زبون</p></div>
+   <span class="rounded-full bg-emerald-50 text-emerald-700 px-3 py-1 text-xs">حساب نشط</span>
+  </div>
+  <div class="grid md:grid-cols-2 gap-4">
+   <section class="bg-white rounded-2xl border border-[#d8b56d]/40 p-5 space-y-3">
+    <div class="flex justify-between items-center"><h3 class="font-black text-[#641f34]">المعلومات الشخصية</h3><button id="edit-toggle" class="text-xs font-bold text-[#641f34] underline">تعديل البيانات</button></div>
+    <div id="details" class="space-y-3 text-sm">
+     <div><p class="text-xs text-gray-500">الاسم الكامل</p><strong id="full-name">—</strong></div>
+     <div><p class="text-xs text-gray-500">البريد الإلكتروني</p><strong id="email" dir="ltr" class="inline-block">—</strong></div>
+     <div><p class="text-xs text-gray-500">رقم الهاتف</p><strong id="phone" dir="ltr" class="inline-block">—</strong></div>
+     <div><p class="text-xs text-gray-500">المدينة / الحي</p><strong id="city">—</strong></div>
+     <div><p class="text-xs text-gray-500">تاريخ إنشاء الحساب</p><strong id="created">—</strong></div>
+    </div>
+    <form id="edit-form" class="hidden space-y-2">
+     <label class="block text-xs">الاسم الكامل<input id="f-name" required maxlength="100" class="mt-1 w-full rounded-lg border p-2.5 text-sm"></label>
+     <label class="block text-xs">رقم الهاتف<input id="f-phone" maxlength="30" class="mt-1 w-full rounded-lg border p-2.5 text-sm" dir="ltr"></label>
+     <label class="block text-xs">المدينة / الحي<input id="f-city" maxlength="100" class="mt-1 w-full rounded-lg border p-2.5 text-sm"></label>
+     <button class="w-full rounded-lg bg-[#641f34] text-white py-2.5 text-sm font-bold">حفظ التعديلات</button>
+     <p id="edit-status" class="text-xs"></p>
+    </form>
+   </section>
+   <section class="bg-white rounded-2xl border border-[#d8b56d]/40 p-5 space-y-3">
+    <h3 class="font-black text-[#641f34]">أمان الحساب</h3>
+    <p class="text-xs text-gray-500">يمكنك تحديث كلمة المرور الخاصة بحسابك.</p>
+    <form id="password-form" class="space-y-2">
+     <label class="block text-xs">كلمة المرور الجديدة<input id="new-password" type="password" minlength="8" required autocomplete="new-password" class="mt-1 w-full rounded-lg border p-2.5 text-sm" dir="ltr"></label>
+     <label class="block text-xs">تأكيد كلمة المرور<input id="confirm-password" type="password" minlength="8" required autocomplete="new-password" class="mt-1 w-full rounded-lg border p-2.5 text-sm" dir="ltr"></label>
+     <button class="rounded-lg border border-[#d8b56d] text-[#641f34] px-4 py-2 text-xs font-bold">تحديث كلمة المرور</button><p id="password-status" class="text-xs"></p>
+    </form>
+    <div class="pt-3 border-t"><button id="logout" class="rounded-lg bg-gray-100 px-4 py-2 text-xs font-bold">تسجيل الخروج</button></div>
+   </section>
+  </div>
+  <section class="bg-white rounded-2xl border border-[#d8b56d]/40 p-5 space-y-3">
+   <div class="flex justify-between items-center"><h3 class="font-black text-[#641f34]">حجوزاتي</h3><button id="refresh" class="text-xs text-[#641f34] underline">تحديث</button></div>
+   <div id="bookings" class="space-y-2"><p class="text-xs text-gray-500">جارٍ تحميل الحجوزات...</p></div>
+  </section>
+  <section class="bg-white rounded-2xl border border-[#d8b56d]/40 p-5">
+   <h3 class="font-black text-[#641f34] mb-2">التواصل مع الإدارة</h3><p class="text-sm text-gray-600">يمكنك مراسلة فريق قاعة لينا من نافذة «حسابي» في الصفحة الرئيسية.</p><a href="index.html#booking" class="inline-block mt-3 text-xs font-bold text-[#641f34] underline">العودة إلى منصة الحجز</a>
+  </section>
+ </section>
+ <p id="global-status" class="text-center text-xs text-gray-500"></p>
+</main>
+<script>
+const client=supabase.createClient('https://qxnsmeoyaryfhxggbfpk.supabase.co','sb_publishable_345s3b18qIXf8eXya9Gn9Q_LftCF6_a');
+const $=id=>document.getElementById(id);let currentUser=null,profile={};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function showStatus(id,msg,ok=false){$(id).textContent=msg;$(id).className='text-xs '+(ok?'text-emerald-700':'text-red-700')}
+function paint(){const n=profile.full_name||currentUser.email||'مستخدم لينا';$('avatar').textContent=n.trim().charAt(0).toUpperCase();$('name-heading').textContent=n;$('full-name').textContent=profile.full_name||'غير محدد';$('email').textContent=currentUser.email||'—';$('phone').textContent=profile.phone||'غير محدد';$('city').textContent=profile.city||'غير محدد';$('created').textContent=currentUser.created_at?new Date(currentUser.created_at).toLocaleDateString('ar-DZ'):'—';$('f-name').value=profile.full_name||'';$('f-phone').value=profile.phone||'';$('f-city').value=profile.city||''}
+async function loadBookings(){const box=$('bookings');box.innerHTML='<p class="text-xs text-gray-500">جارٍ تحميل الحجوزات...</p>';const {data,error}=await client.from('bookings').select('ref,event_date,event_type,shift,status').eq('user_id',currentUser.id).order('id',{ascending:false}).limit(50);if(error){box.textContent='تعذر تحميل الحجوزات حالياً.';return}if(!data?.length){box.innerHTML='<p class="text-xs text-gray-500">لا توجد حجوزات مسجلة في حسابك حالياً.</p>';return}box.innerHTML=data.map(b=>'<article class="rounded-xl border border-[#d8b56d]/30 bg-[#fbf6ec] p-3 flex flex-wrap justify-between gap-2"><div><strong class="text-sm text-[#641f34]">حجز '+esc(b.ref||'—')+'</strong><p class="text-xs text-gray-600 mt-1">'+esc(b.event_type||'مناسبة')+' • '+esc(b.shift||'')+'</p><p class="text-xs text-gray-500 mt-1">'+esc(b.event_date||'—')+'</p></div><span class="text-xs font-bold">'+esc(b.status||'قيد المراجعة')+'</span></article>').join('')}
+async function init(){const {data:{session}}=await client.auth.getSession();if(!session?.user){$('login').classList.remove('hidden');return}currentUser=session.user;const {data:p}=await client.from('profiles').select('full_name,phone,email,city').eq('user_id',currentUser.id).maybeSingle();profile=p||{};if(!profile.full_name)profile.full_name=currentUser.user_metadata?.full_name||'';if(!profile.phone)profile.phone=currentUser.user_metadata?.phone||'';if(!profile.city)profile.city=currentUser.user_metadata?.city||'';$('login').classList.add('hidden');$('content').classList.remove('hidden');$('role-label').textContent=currentUser.app_metadata?.role==='admin'?'حساب إدارة • صلاحيات المدير':'حساب زبون';$('subtitle').textContent=currentUser.app_metadata?.role==='admin'?'الملف الشخصي لحساب الإدارة':'مساحتك الخاصة في قاعة لينا';paint();await loadBookings()}
+$('edit-toggle').onclick=()=>{$('details').classList.toggle('hidden');$('edit-form').classList.toggle('hidden')};
+$('edit-form').onsubmit=async e=>{e.preventDefault();const full_name=$('f-name').value.trim(),phone=$('f-phone').value.trim(),city=$('f-city').value.trim();if(full_name.length<2){showStatus('edit-status','يرجى إدخال الاسم الكامل.');return}const {error}=await client.from('profiles').upsert({user_id:currentUser.id,username:currentUser.email||currentUser.id,full_name,phone,email:currentUser.email||'',city,device_type:deviceType()},{onConflict:'user_id'});if(error){showStatus('edit-status','تعذر حفظ البيانات: '+error.message);return}const {error:authError}=await client.auth.updateUser({data:{full_name,phone,city}});if(authError){showStatus('edit-status','حُفظت بيانات الملف، لكن تعذر تحديث بيانات الحساب: '+authError.message);return}profile={...profile,full_name,phone,city};paint();$('details').classList.remove('hidden');$('edit-form').classList.add('hidden');showStatus('global-status','تم حفظ معلوماتك بنجاح.',true)};
+$('password-form').onsubmit=async e=>{e.preventDefault();const a=$('new-password').value,b=$('confirm-password').value;if(a.length<8||a!==b){showStatus('password-status','تأكد من تطابق كلمتي المرور وأنهما 8 أحرف على الأقل.');return}const {error}=await client.auth.updateUser({password:a});if(error){showStatus('password-status','تعذر تحديث كلمة المرور: '+error.message);return}$('password-form').reset();showStatus('password-status','تم تحديث كلمة المرور بنجاح.',true)};
+$('refresh').onclick=loadBookings;$('logout').onclick=async()=>{await client.auth.signOut();location.href='index.html'};function deviceType(){const u=navigator.userAgent||'';return /iPhone|iPad/i.test(u)?'iPhone/iPad':/Android/i.test(u)?'Android':/Windows/i.test(u)?'Windows':/Mac/i.test(u)?'Mac':'غير معروف'}
+init().catch(e=>showStatus('global-status','حدث خطأ أثناء تحميل الملف الشخصي.'));
+</script>
+</body></html>
