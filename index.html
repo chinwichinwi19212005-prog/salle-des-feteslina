@@ -2465,6 +2465,25 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                             </div>
                         </div>
                     </div>
+
+                    <div class="rounded-xl border border-gold/40 bg-white p-3 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <strong class="block text-sm text-burgundy">بيانات الزبائن المسجلين</strong>
+                                <span class="text-[10px] text-espresso/60">معلومات الحسابات والأجهزة المستخدمة</span>
+                            </div>
+                            <button type="button" onclick="loadLinaRegisteredCustomers()" class="px-3 py-1.5 rounded-lg bg-burgundy text-white text-[10px] font-bold">تحديث</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-center">
+                            <div class="rounded-lg bg-cream p-2"><strong id="admin-customers-count" class="block text-burgundy text-xl">—</strong><span class="text-[10px]">إجمالي الحسابات</span></div>
+                            <div class="rounded-lg bg-cream p-2"><strong id="admin-customers-devices" class="block text-burgundy text-xl">—</strong><span class="text-[10px]">أجهزة معروفة</span></div>
+                        </div>
+                        <input id="admin-customers-search" type="search" oninput="filterLinaRegisteredCustomers()" placeholder="ابحث بالاسم أو البريد أو الهاتف..." class="w-full rounded-lg border border-gold/40 bg-cream/40 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-gold/30">
+                        <div id="admin-customers-list" class="space-y-2 max-h-96 overflow-y-auto">
+                            <p class="text-center text-[10px] text-espresso/60 py-3">تحميل بيانات الزبائن عند فتح لوحة الإدارة</p>
+                        </div>
+                        <p class="text-[9px] text-espresso/50">نوع الجهاز يُسجّل عند استخدام الحساب، وقد يظهر «غير معروف» للحسابات القديمة أو الأجهزة التي لم تسجّل دخولاً بعد.</p>
+                    </div>
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-bold text-espresso text-xs">تفاصيل الحجوزات</span>
                         <div class="flex gap-1.5">
@@ -2640,7 +2659,8 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 full_name: p.fullName || authUser.email || '',
                 phone: p.phone || '',
                 email: authUser.email || '',
-                city: p.city || 'بئر توتة، الجزائر'
+                city: p.city || 'بئر توتة، الجزائر',
+                device_type: getLinaDeviceType()
             }, { onConflict: 'user_id' });
             if (error) throw error;
         }
@@ -3315,7 +3335,9 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                     console.warn('LINA profile sync:', profileError.message);
                 }
             }
+            try { await pushProfileToSupabase(); } catch (profileError) { console.warn('LINA profile update:', profileError.message); }
             syncAuthViews();
+            if (window.appState.isAdmin) loadLinaRegisteredCustomers();
             initLinaChatRealtime();
             await fetchRemoteBookingsFromSupabase();
             if (window.appState.isAdmin) {
@@ -3407,6 +3429,68 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             const { error } = await client.from('site_visitors')
                 .upsert({ visitor_id: visitorId }, { onConflict: 'visitor_id', ignoreDuplicates: true });
             if (error) console.warn('LINA visitor tracking:', error.message);
+        }
+
+
+        function getLinaDeviceType() {
+            const ua = navigator.userAgent || '';
+            if (/iPhone|iPod/i.test(ua)) return 'iPhone';
+            if (/iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return 'iPad';
+            if (/Android/i.test(ua)) return 'هاتف Android';
+            if (/Windows/i.test(ua)) return 'حاسوب Windows';
+            if (/Macintosh|Mac OS/i.test(ua)) return 'حاسوب Mac';
+            if (/Linux/i.test(ua)) return 'حاسوب Linux';
+            return 'جهاز آخر';
+        }
+
+        window._linaRegisteredCustomers = [];
+
+        function filterLinaRegisteredCustomers() {
+            const list = document.getElementById('admin-customers-list');
+            const query = (document.getElementById('admin-customers-search')?.value || '').trim().toLowerCase();
+            if (!list) return;
+            const rows = (window._linaRegisteredCustomers || []).filter(row =>
+                [row.full_name, row.email, row.phone, row.city, row.device_type]
+                    .some(value => String(value || '').toLowerCase().includes(query))
+            );
+            if (!rows.length) {
+                list.innerHTML = '<p class="text-center text-[10px] text-espresso/60 py-3">لا توجد نتائج مطابقة.</p>';
+                return;
+            }
+            list.innerHTML = rows.map(row => {
+                const registered = row.registered_at
+                    ? new Date(row.registered_at).toLocaleDateString('ar-DZ', { year: 'numeric', month: 'long', day: 'numeric' })
+                    : 'غير متاح';
+                return `
+                    <article class="rounded-xl border border-gold/30 bg-cream/50 p-3 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <strong class="text-xs text-burgundy">${escapeLinaText(row.full_name || 'بدون اسم')}</strong>
+                            <span class="text-[9px] rounded-full bg-white border border-gold/30 px-2 py-1">${escapeLinaText(row.device_type || 'غير معروف')}</span>
+                        </div>
+                        <div class="text-[10px] break-all" dir="ltr">${escapeLinaText(row.email || 'لا يوجد بريد')}</div>
+                        <div class="text-[10px]" dir="ltr">${escapeLinaText(row.phone || 'لا يوجد هاتف')}</div>
+                        <div class="text-[10px] text-espresso/70">${escapeLinaText(row.city || 'المدينة غير محددة')} • تاريخ التسجيل: ${escapeLinaText(registered)}</div>
+                    </article>`;
+            }).join('');
+        }
+
+        async function loadLinaRegisteredCustomers() {
+            const client = getSupabaseClient();
+            const list = document.getElementById('admin-customers-list');
+            if (!client || !window.appState?.isAdmin) return;
+            if (list) list.innerHTML = '<p class="text-center text-[10px] py-3">جارٍ تحميل الحسابات...</p>';
+            const { data, error } = await client.rpc('admin_list_lina_customers');
+            if (error) {
+                if (list) list.textContent = 'تعذر تحميل بيانات الزبائن. تحقق من صلاحيات الإدارة.';
+                console.warn('LINA customers:', error.message);
+                return;
+            }
+            window._linaRegisteredCustomers = data || [];
+            const count = document.getElementById('admin-customers-count');
+            const devices = document.getElementById('admin-customers-devices');
+            if (count) count.textContent = String(data?.length || 0);
+            if (devices) devices.textContent = String((data || []).filter(row => row.device_type && row.device_type !== 'غير معروف').length);
+            filterLinaRegisteredCustomers();
         }
 
         async function loadAdminBookings() {
