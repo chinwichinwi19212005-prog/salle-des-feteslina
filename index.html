@@ -2379,6 +2379,26 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 </div>
 
 
+
+                <section id="lina-customer-chat" class="rounded-2xl border-2 border-gold/50 overflow-hidden bg-[#fffdf8] space-y-0">
+                    <div class="p-3 bg-gradient-to-l from-[#4b1728] via-[#6b2638] to-[#3b1422] text-white flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full border border-[#d8b56d] bg-[#f7edda] text-[#6b2638] flex items-center justify-center text-lg">✦</div>
+                        <div class="flex-1 min-w-0">
+                            <strong class="block text-sm text-[#f4dfb0]">محادثة خاصة مع قاعة لينا</strong>
+                            <span class="text-[10px] text-white/75">يسعدنا الرد على استفساراتك ومساعدتك</span>
+                        </div>
+                        <span class="text-[9px] px-2 py-1 rounded-full border border-[#d8b56d]/60 text-[#f4dfb0]">LINA</span>
+                    </div>
+                    <div id="customer-chat-messages" class="p-3 h-64 overflow-y-auto space-y-2 bg-[linear-gradient(135deg,#fffdf8,#f8f0e2)]" aria-live="polite">
+                        <p class="text-center text-[11px] text-espresso/60 py-8">ابدأ المحادثة مع فريق قاعة لينا</p>
+                    </div>
+                    <form class="p-3 border-t border-gold/30 bg-white flex gap-2 items-end" onsubmit="sendLinaChatMessage(event,'customer')">
+                        <textarea id="customer-chat-input" rows="1" maxlength="2000" required placeholder="اكتب رسالتك لإدارة القاعة..." class="flex-1 resize-none rounded-xl border border-gold/40 bg-cream/50 px-3 py-2.5 text-xs outline-none focus:ring-2 focus:ring-gold/40"></textarea>
+                        <button type="submit" class="shrink-0 rounded-xl px-4 py-2.5 bg-[#641f34] text-[#f7e7bd] text-xs font-extrabold shadow">إرسال</button>
+                    </form>
+                    <p class="px-3 pb-2 text-[9px] text-espresso/50 bg-white">المحادثة خاصة بحسابك ولا يمكن للزبائن الآخرين الاطلاع عليها.</p>
+                </section>
+
                 <section id="lina-admin-panel" class="hidden p-3 rounded-2xl border-2 border-gold/50 bg-white space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <h4 class="font-black text-burgundy text-sm">لوحة إدارة قاعة لينا</h4>
@@ -2422,6 +2442,28 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                             </div>
                         </div>
                         <p class="text-[10px] text-espresso/60">يُحتسب الزائر مرة واحدة لكل متصفح، ويُحدّث وقت آخر زيارة عند العودة لاحقاً.</p>
+                    </div>
+
+                    <div id="lina-admin-chat" class="rounded-2xl border-2 border-gold/50 overflow-hidden bg-[#fffdf8] space-y-0">
+                        <div class="p-3 bg-gradient-to-l from-[#4b1728] via-[#6b2638] to-[#3b1422] text-white flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full border border-[#d8b56d] bg-[#f7edda] text-[#6b2638] flex items-center justify-center">✦</div>
+                            <div><strong class="block text-sm text-[#f4dfb0]">مراسلات زبائن LINA</strong><span class="text-[10px] text-white/75">صندوق محادثات الزبائن</span></div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-[minmax(110px,0.8fr)_1.5fr]">
+                            <div id="admin-chat-threads" class="border-b sm:border-b-0 sm:border-l border-gold/30 p-2 space-y-1 max-h-52 sm:max-h-72 overflow-y-auto">
+                                <p class="text-[10px] text-espresso/60 text-center py-4">لا توجد محادثات بعد</p>
+                            </div>
+                            <div class="min-w-0">
+                                <div id="admin-chat-active-title" class="px-3 py-2 text-[11px] font-bold text-burgundy bg-cream/70 border-b border-gold/20">اختر محادثة لعرض الرسائل</div>
+                                <div id="admin-chat-messages" class="p-3 h-56 overflow-y-auto space-y-2 bg-[linear-gradient(135deg,#fffdf8,#f8f0e2)]" aria-live="polite">
+                                    <p class="text-center text-[11px] text-espresso/60 py-8">اختر زبوناً من القائمة</p>
+                                </div>
+                                <form class="p-3 border-t border-gold/30 bg-white flex gap-2 items-end" onsubmit="sendLinaChatMessage(event,'admin')">
+                                    <textarea id="admin-chat-input" rows="1" maxlength="2000" required placeholder="اكتب ردك للزبون..." class="flex-1 min-w-0 resize-none rounded-xl border border-gold/40 bg-cream/50 px-3 py-2.5 text-xs outline-none focus:ring-2 focus:ring-gold/40"></textarea>
+                                    <button type="submit" class="shrink-0 rounded-xl px-3 py-2.5 bg-[#641f34] text-[#f7e7bd] text-xs font-extrabold">إرسال</button>
+                                </form>
+                            </div>
+                        </div>
                     </div>
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-bold text-espresso text-xs">تفاصيل الحجوزات</span>
@@ -3000,6 +3042,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             const usernameEl = document.getElementById('profile-username');
             const authBtn = document.getElementById('auth-open-btn');
             const adminPanel = document.getElementById('lina-admin-panel');
+            const customerChat = document.getElementById('lina-customer-chat');
             if (window.appState.authUser) {
                 loginView?.classList.add('hidden');
                 profileView?.classList.remove('hidden');
@@ -3007,6 +3050,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 if (usernameEl) usernameEl.textContent = label;
                 if (authBtn) authBtn.textContent = 'حسابي';
                 adminPanel?.classList.toggle('hidden', !window.appState.isAdmin);
+                customerChat?.classList.toggle('hidden', window.appState.isAdmin);
                 renderProfileDetails();
                 renderUserBookings();
                 renderUserActivity();
@@ -3014,6 +3058,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 loginView?.classList.remove('hidden');
                 profileView?.classList.add('hidden');
                 adminPanel?.classList.add('hidden');
+                customerChat?.classList.add('hidden');
                 if (authBtn) authBtn.textContent = 'تسجيل الدخول';
                 switchAuthMode(window.authMode || 'login');
             }
@@ -3088,6 +3133,161 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             }
         }
 
+
+        // محادثة خاصة بين الزبون وإدارة قاعة لينا
+        window._linaChatCustomerId = null;
+        window._linaChatChannel = null;
+
+        function appendLinaChatBubble(container, row, currentUserId) {
+            const mine = row.sender_id === currentUserId;
+            const wrap = document.createElement('div');
+            wrap.className = 'flex ' + (mine ? 'justify-start' : 'justify-end');
+            const bubble = document.createElement('div');
+            bubble.className = 'max-w-[86%] rounded-2xl px-3 py-2 shadow-sm text-xs ' +
+                (mine ? 'bg-[#641f34] text-[#fff4df] rounded-tr-sm' : 'bg-white border border-gold/40 text-[#422b2a] rounded-tl-sm');
+            const body = document.createElement('p');
+            body.className = 'whitespace-pre-wrap break-words';
+            body.textContent = row.body || '';
+            const time = document.createElement('div');
+            time.className = 'text-[9px] mt-1 opacity-65';
+            time.textContent = new Date(row.created_at).toLocaleString('ar-DZ', { dateStyle: 'short', timeStyle: 'short' });
+            bubble.append(body, time);
+            wrap.appendChild(bubble);
+            container.appendChild(wrap);
+        }
+
+        async function loadLinaChatMessages() {
+            const client = getSupabaseClient();
+            const user = window.appState?.authUser;
+            const customerId = window.appState?.isAdmin ? window._linaChatCustomerId : user?.id;
+            const containerId = window.appState?.isAdmin ? 'admin-chat-messages' : 'customer-chat-messages';
+            const container = document.getElementById(containerId);
+            if (!client || !user || !customerId || !container) return;
+            container.innerHTML = '<p class="text-center text-[10px] text-espresso/50 py-5">تحميل المحادثة...</p>';
+            const { data, error } = await client.from('chat_messages')
+                .select('id, customer_id, sender_id, body, created_at')
+                .eq('customer_id', customerId)
+                .order('created_at', { ascending: true })
+                .limit(150);
+            if (error) {
+                container.textContent = 'تعذر تحميل المحادثة. تحقق من الاتصال ثم أعد المحاولة.';
+                console.warn('LINA chat load:', error.message);
+                return;
+            }
+            container.replaceChildren();
+            if (!data?.length) {
+                const empty = document.createElement('p');
+                empty.className = 'text-center text-[11px] text-espresso/55 py-8';
+                empty.textContent = 'مرحباً بك في محادثة قاعة لينا. اكتب رسالتك وسنرد عليك في أقرب وقت.';
+                container.appendChild(empty);
+            } else {
+                data.forEach(row => appendLinaChatBubble(container, row, user.id));
+            }
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function loadLinaChatThreads() {
+            const client = getSupabaseClient();
+            const list = document.getElementById('admin-chat-threads');
+            if (!client || !window.appState?.isAdmin || !list) return;
+            const { data, error } = await client.from('chat_messages')
+                .select('customer_id, sender_id, body, created_at')
+                .order('created_at', { ascending: false })
+                .limit(300);
+            if (error) {
+                list.textContent = 'تعذر تحميل المحادثات';
+                console.warn('LINA chat threads:', error.message);
+                return;
+            }
+            const latest = new Map();
+            (data || []).forEach(row => { if (!latest.has(row.customer_id)) latest.set(row.customer_id, row); });
+            const ids = [...latest.keys()];
+            list.replaceChildren();
+            if (!ids.length) {
+                list.innerHTML = '<p class="text-[10px] text-espresso/60 text-center py-4">لا توجد محادثات بعد. ستظهر هنا رسائل الزبائن.</p>';
+                return;
+            }
+            const { data: profiles } = await client.from('profiles')
+                .select('user_id, full_name, email')
+                .in('user_id', ids);
+            const profileMap = new Map((profiles || []).map(p => [p.user_id, p]));
+            ids.forEach(id => {
+                const row = latest.get(id);
+                const profile = profileMap.get(id) || {};
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full text-right rounded-xl p-2 border text-[10px] transition ' +
+                    (window._linaChatCustomerId === id ? 'bg-[#641f34] text-[#fff4df] border-[#d8b56d]' : 'bg-white text-burgundy border-gold/30 hover:bg-cream');
+                const name = document.createElement('strong');
+                name.className = 'block truncate';
+                name.textContent = profile.full_name || profile.email || ('زبون ' + id.slice(0, 8));
+                const preview = document.createElement('span');
+                preview.className = 'block truncate opacity-70 mt-1';
+                preview.textContent = row.body;
+                btn.append(name, preview);
+                btn.addEventListener('click', () => {
+                    window._linaChatCustomerId = id;
+                    const title = document.getElementById('admin-chat-active-title');
+                    if (title) title.textContent = 'المحادثة مع ' + (profile.full_name || profile.email || 'الزبون');
+                    loadLinaChatThreads();
+                    loadLinaChatMessages();
+                });
+                list.appendChild(btn);
+            });
+            if (!window._linaChatCustomerId && ids.length) {
+                window._linaChatCustomerId = ids[0];
+                const profile = profileMap.get(ids[0]) || {};
+                const title = document.getElementById('admin-chat-active-title');
+                if (title) title.textContent = 'المحادثة مع ' + (profile.full_name || profile.email || 'الزبون');
+                await loadLinaChatMessages();
+            }
+        }
+
+        async function sendLinaChatMessage(event, mode) {
+            event?.preventDefault();
+            const client = getSupabaseClient();
+            const user = window.appState?.authUser;
+            const input = document.getElementById(mode === 'admin' ? 'admin-chat-input' : 'customer-chat-input');
+            const body = input?.value.trim() || '';
+            const customerId = mode === 'admin' ? window._linaChatCustomerId : user?.id;
+            if (!client || !user) { showToast('سجّل الدخول لاستخدام المحادثة'); return; }
+            if (!customerId) { showToast('اختر محادثة زبون أولاً'); return; }
+            if (!body || body.length > 2000) { showToast('اكتب رسالة من 1 إلى 2000 حرف'); return; }
+            const button = event?.submitter;
+            if (button) { button.disabled = true; button.textContent = '...'; }
+            const { error } = await client.from('chat_messages').insert({
+                customer_id: customerId, sender_id: user.id, body
+            });
+            if (error) {
+                showToast('تعذر إرسال الرسالة. حاول مجدداً.');
+                console.warn('LINA chat send:', error.message);
+            } else {
+                if (input) input.value = '';
+                await loadLinaChatMessages();
+                if (window.appState.isAdmin) await loadLinaChatThreads();
+            }
+            if (button) { button.disabled = false; button.textContent = 'إرسال'; }
+        }
+
+        function initLinaChatRealtime() {
+            const client = getSupabaseClient();
+            if (!client || !window.appState?.authUser) return;
+            if (window._linaChatChannel) client.removeChannel(window._linaChatChannel);
+            window._linaChatChannel = client.channel('lina-chat-' + window.appState.authUser.id)
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_messages' }, () => {
+                    if (window.appState?.isAdmin) {
+                        loadLinaChatThreads();
+                        if (window._linaChatCustomerId) loadLinaChatMessages();
+                    } else {
+                        loadLinaChatMessages();
+                    }
+                }).subscribe();
+            if (window.appState.isAdmin) loadLinaChatThreads();
+            else loadLinaChatMessages();
+        }
+
+        window.sendLinaChatMessage = sendLinaChatMessage;
+
         async function hydrateLinaAuth(session, user) {
             const client = getSupabaseClient();
             if (!client || !user) return;
@@ -3116,6 +3316,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 }
             }
             syncAuthViews();
+            initLinaChatRealtime();
             await fetchRemoteBookingsFromSupabase();
             if (window.appState.isAdmin) {
                 await loadAdminBookings();
