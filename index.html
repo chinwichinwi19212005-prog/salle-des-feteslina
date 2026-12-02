@@ -2639,8 +2639,8 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             const { error } = await client.from('profiles').upsert({
                 user_id: authUser.id,
                 username: authUser.email || authUser.id,
-                full_name: p.fullName || authUser.email || '',
-                phone: p.phone || '',
+                full_name: authUser.user_metadata?.full_name || p.fullName || authUser.email || '',
+                phone: p.phone || authUser.user_metadata?.phone || '',
                 email: authUser.email || '',
                 city: p.city || 'بئر توتة، الجزائر',
                 device_type: getLinaDeviceType()
@@ -3302,8 +3302,8 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 .eq('user_id', user.id).maybeSingle();
             if (profile) {
                 window.appState.profileData = {
-                    fullName: profile.full_name || user.email,
-                    phone: profile.phone || '',
+                    fullName: user.user_metadata?.full_name || profile.full_name || user.email,
+                    phone: profile.phone || user.user_metadata?.phone || '',
                     email: profile.email || user.email || '',
                     city: profile.city || 'بئر توتة، الجزائر'
                 };
