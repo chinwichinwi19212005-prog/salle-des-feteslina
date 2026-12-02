@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إدارة الزبائن | قاعة لينا</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--burgundy:#641f34;--gold:#d8b56d;--cream:#fbf6ec}
+body{font-family:Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#fbf6ec,#f4ead8);color:#38252a}
+</style>
+</head>
+<body class="min-h-screen">
+<header class="bg-gradient-to-l from-[#3b1422] via-[#6b2638] to-[#3b1422] text-white shadow-lg">
+ <div class="max-w-6xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-3">
+  <div><p class="text-[#f4dfb0] text-xs">LINA • ADMINISTRATION</p><h1 class="text-xl md:text-2xl font-black mt-1">إدارة الزبائن المسجلين</h1><p class="text-xs text-white/70 mt-1">صفحة مستقلة وخاصة بإدارة قاعة لينا</p></div>
+  <div class="flex gap-2"><a href="index.html" class="rounded-lg border border-[#d8b56d]/60 px-3 py-2 text-xs">العودة للموقع</a><button id="logout" class="hidden rounded-lg bg-white/10 px-3 py-2 text-xs" onclick="logout()">تسجيل الخروج</button></div>
+ </div>
+</header>
+<main class="max-w-6xl mx-auto px-4 py-6 space-y-5">
+ <section id="login-panel" class="max-w-md mx-auto bg-white rounded-2xl border border-[#d8b56d]/50 shadow p-5 space-y-3">
+  <h2 class="font-black text-[#641f34]">دخول الإدارة</h2><p class="text-xs text-gray-500">سجّل الدخول بحساب الإدارة المعتمد في الموقع.</p>
+  <label class="block text-xs">البريد الإلكتروني<input id="email" type="email" autocomplete="username" class="mt-1 w-full border rounded-lg p-3 text-sm" dir="ltr"></label>
+  <label class="block text-xs">كلمة المرور<input id="password" type="password" autocomplete="current-password" class="mt-1 w-full border rounded-lg p-3 text-sm" dir="ltr"></label>
+  <button onclick="login()" class="w-full rounded-lg bg-[#641f34] text-white p-3 text-sm font-bold">دخول</button><p id="login-error" class="text-xs text-red-700"></p>
+ </section>
+ <section id="dashboard" class="hidden space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-black text-lg text-[#641f34]">دليل حسابات الزبائن</h2><p class="text-xs text-gray-500">هذه البيانات لا تظهر إلا لحساب يحمل صلاحية admin.</p></div><button onclick="loadCustomers()" class="rounded-lg bg-[#641f34] text-white px-4 py-2 text-xs font-bold">تحديث البيانات</button></div>
+  <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+   <div class="bg-white rounded-xl border border-[#d8b56d]/40 p-4"><strong id="total" class="text-2xl text-[#641f34]">—</strong><p class="text-xs text-gray-500">إجمالي الحسابات</p></div>
+   <div class="bg-white rounded-xl border border-[#d8b56d]/40 p-4"><strong id="known" class="text-2xl text-[#641f34]">—</strong><p class="text-xs text-gray-500">أجهزة معروفة</p></div>
+   <div class="bg-white rounded-xl border border-[#d8b56d]/40 p-4 col-span-2 md:col-span-1"><strong id="shown" class="text-2xl text-[#641f34]">—</strong><p class="text-xs text-gray-500">نتائج البحث</p></div>
+  </div>
+  <div class="bg-white rounded-2xl border border-[#d8b56d]/40 p-4 space-y-3">
+   <div class="flex flex-wrap gap-2"><input id="search" oninput="renderRows()" type="search" placeholder="ابحث بالاسم أو البريد أو الهاتف أو الجهاز..." class="flex-1 min-w-48 border rounded-lg px-3 py-2 text-sm"><button onclick="exportCSV()" class="rounded-lg bg-[#d8b56d] text-white px-4 py-2 text-xs font-bold">تصدير CSV</button></div>
+   <div id="status" class="text-xs text-gray-500">جارٍ التحقق من صلاحيات الدخول...</div>
+   <div class="overflow-x-auto"><table class="w-full text-right text-xs min-w-[760px]"><thead class="bg-[#f7edda] text-[#641f34]"><tr><th class="p-3">الاسم الكامل</th><th class="p-3">البريد الإلكتروني</th><th class="p-3">الهاتف</th><th class="p-3">المدينة</th><th class="p-3">نوع الجهاز</th><th class="p-3">تاريخ التسجيل</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="p-5 text-center text-gray-500">لا توجد بيانات معروضة.</td></tr></tbody></table></div>
+  </div>
+  <p class="text-[10px] text-gray-500">ملاحظة: نوع الجهاز تصنيف عام للمتصفح/النظام وليس رقماً تسلسلياً أو تحديداً دقيقاً للطراز. قد تكون بيانات الأجهزة القديمة غير متوفرة.</p>
+ </section>
+</main>
+<script>
+const client=supabase.createClient('https://qxnsmeoyaryfhxggbfpk.supabase.co','sb_publishable_345s3b18qIXf8eXya9Gn9Q_LftCF6_a');
+let customers=[];
+function el(id){return document.getElementById(id)}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function verifySession(){
+ const {data:{session}}=await client.auth.getSession();
+ if(!session){el('login-panel').classList.remove('hidden');el('dashboard').classList.add('hidden');el('status').textContent='';return}
+ if(session.user.app_metadata?.role!=='admin'){el('login-panel').classList.remove('hidden');el('dashboard').classList.add('hidden');el('login-error').textContent='هذا الحساب لا يملك صلاحية الإدارة.';return}
+ el('login-panel').classList.add('hidden');el('dashboard').classList.remove('hidden');el('logout').classList.remove('hidden');await loadCustomers();
+}
+async function login(){
+ el('login-error').textContent='';
+ const {data,error}=await client.auth.signInWithPassword({email:el('email').value.trim(),password:el('password').value});
+ if(error){el('login-error').textContent='تعذر تسجيل الدخول: '+error.message;return}
+ if(data.user?.app_metadata?.role!=='admin'){await client.auth.signOut();el('login-error').textContent='الحساب لا يملك صلاحية الإدارة.';return}
+ await verifySession();
+}
+async function logout(){await client.auth.signOut();customers=[];el('dashboard').classList.add('hidden');el('login-panel').classList.remove('hidden');el('logout').classList.add('hidden')}
+async function loadCustomers(){
+ el('status').textContent='جارٍ تحميل بيانات الحسابات...';
+ const {data,error}=await client.rpc('admin_list_lina_customers');
+ if(error){el('status').textContent='تعذر تحميل البيانات. تأكد من صلاحيات الإدارة ثم أعد المحاولة.';return}
+ customers=data||[];el('total').textContent=customers.length;
+ el('known').textContent=customers.filter(x=>x.device_type&&x.device_type!=='غير معروف').length;
+ renderRows();el('status').textContent='تم تحميل البيانات بنجاح.';
+}
+function renderRows(){
+ const q=(el('search').value||'').toLowerCase().trim();
+ const filtered=customers.filter(x=>[x.full_name,x.email,x.phone,x.city,x.device_type].some(v=>String(v||'').toLowerCase().includes(q)));
+ el('shown').textContent=filtered.length;
+ el('rows').innerHTML=filtered.length?filtered.map(x=>'<tr class="border-b hover:bg-[#fbf6ec]"><td class="p-3 font-bold">'+esc(x.full_name||'—')+'</td><td class="p-3" dir="ltr">'+esc(x.email||'—')+'</td><td class="p-3" dir="ltr">'+esc(x.phone||'—')+'</td><td class="p-3">'+esc(x.city||'—')+'</td><td class="p-3">'+esc(x.device_type||'غير معروف')+'</td><td class="p-3">'+esc(x.registered_at?new Date(x.registered_at).toLocaleDateString('ar-DZ'):'—')+'</td></tr>').join(''):'<tr><td colspan="6" class="p-5 text-center text-gray-500">لا توجد نتائج مطابقة.</td></tr>';
+}
+function exportCSV(){
+ const header=['الاسم الكامل','البريد الإلكتروني','الهاتف','المدينة','نوع الجهاز','تاريخ التسجيل'];
+ const lines=[header,...customers.map(x=>[x.full_name,x.email,x.phone,x.city,x.device_type,x.registered_at])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','));
+ const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='lina-customers.csv';a.click();URL.revokeObjectURL(a.href);
+}
+client.auth.onAuthStateChange(()=>{setTimeout(verifySession,0)});
+verifySession();
+</script>
+</body></html>
