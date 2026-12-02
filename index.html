@@ -2064,6 +2064,12 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                         </div>
                     </div>
 
+                    <div>
+                        <label class="block text-xs font-bold text-espresso mb-1">عدد المدعوين</label>
+                        <input id="booking-guest-count" type="number" min="1" max="400" step="1" required inputmode="numeric" placeholder="أدخل العدد المتوقع للمدعوين" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/40 bg-cream/50 text-xs focus:outline-none focus:border-burgundy">
+                        <p class="mt-1 text-[10px] text-espresso/60">العدد من 1 إلى 400 مدعو.</p>
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-bold text-espresso mb-1">نوع المناسبة</label>
@@ -2614,6 +2620,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 event_type: booking.eventType,
                 shift: booking.shift,
                 status: 'بانتظار إرسال دليل العربون',
+                guest_count: booking.guestCount,
                 user_id: authUser?.id || null
             };
             const { error } = await client.from('bookings').insert(payload);
@@ -2687,14 +2694,15 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             }
             const { data, error } = await client
                 .from('bookings')
-                .select('id, ref, customer_name, phone, event_date, event_type, shift, status')
+                .select('id, ref, customer_name, phone, event_date, event_type, shift, status, guest_count')
                 .eq('user_id', authUser.id)
                 .order('id', { ascending: false })
                 .limit(30);
             if (error) throw error;
             window.appState.bookings = (data || []).map(row => ({
                 id: row.id, ref: row.ref, name: row.customer_name, phone: row.phone,
-                date: row.event_date, eventType: row.event_type, shift: row.shift, status: row.status
+                date: row.event_date, eventType: row.event_type, shift: row.shift, status: row.status,
+                guestCount: row.guest_count
             }));
             renderUserBookings();
             const savedBanner = document.getElementById('saved-booking-banner');
@@ -3819,6 +3827,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 <div class="flex justify-between"><span>التاريخ:</span><strong dir="ltr">${booking.date}</strong></div>
                 <div class="flex justify-between"><span>المناسبة:</span><strong>${booking.eventType}</strong></div>
                 <div class="flex justify-between"><span>الفترة:</span><strong>${booking.shift}</strong></div>
+                <div class="flex justify-between"><span>عدد المدعوين:</span><strong>${booking.guestCount ?? booking.guest_count ?? 'غير محدد'}</strong></div>
                 <div class="pt-2 border-t border-gold/20 text-[11px] text-amber-900 font-bold">
                     يرجى تأكيد طلب الحجز عبر إتمام الدفع الإلكتروني للعربون وإرسال إثبات الدفع عبر واتساب (0552062320).
                 </div>
@@ -3847,9 +3856,15 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             const date = document.getElementById('booking-date')?.value;
             const eventType = document.getElementById('booking-event')?.value;
             const shift = document.getElementById('booking-shift')?.value;
+            const guestCountRaw = document.getElementById('booking-guest-count')?.value;
+            const guestCount = Number(guestCountRaw);
 
-            if (!name || !phone || !date) {
+            if (!name || !phone || !date || !guestCountRaw) {
                 showToast('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 400) {
+                showToast('عدد المدعوين يجب أن يكون بين 1 و400');
                 return;
             }
 
@@ -3863,6 +3878,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 date,
                 eventType,
                 shift,
+                guestCount,
                 status: 'بانتظار إرسال دليل العربون'
             };
 
@@ -3914,6 +3930,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 ['تاريخ المناسبة', booking.date || '-'],
                 ['نوع المناسبة', booking.eventType || '-'],
                 ['الفترة', booking.shift || '-'],
+                ['عدد المدعوين', booking.guestCount ?? booking.guest_count ?? '-'],
                 ['الحالة', booking.status || 'بانتظار العربون']
             ];
 
@@ -4089,6 +4106,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                             <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">${b.status || 'بانتظار العربون'}</span>
                         </div>
                         <div class="text-xs font-bold text-espresso">${b.eventType || 'مناسبة'} • <span dir="ltr">${b.date || '-'}</span></div>
+                        <div class="text-[11px] text-espresso/75">عدد المدعوين: <strong>${b.guestCount ?? 'غير محدد'}</strong></div>
                         <div class="flex flex-wrap items-center gap-1.5 pt-1">
                             <button type="button" onclick="openBookingReceipt(window._linaBookingsCache[${idx}])" class="px-2.5 py-1 rounded-lg bg-burgundy text-white text-[11px] font-bold">عرض الوصل</button>
                             <button type="button" onclick="exportCurrentReceiptAsPNG(window._linaBookingsCache[${idx}])" class="px-2.5 py-1 rounded-lg bg-gold text-white text-[11px] font-bold">PNG</button>
