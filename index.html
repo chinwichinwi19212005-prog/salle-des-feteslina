@@ -3130,7 +3130,17 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                     showToast('مرحباً بك في قاعة لينا');
                 }
             } catch (error) {
-                showToast(error?.message || 'تعذر إكمال عملية الحساب');
+                const authCode = String(error?.code || '');
+                const authMessage = String(error?.message || '').toLowerCase();
+                let friendlyMessage = error?.message || 'تعذر إكمال عملية الحساب';
+                if (authCode === 'email_not_confirmed' || authMessage.includes('email not confirmed')) {
+                    friendlyMessage = 'هذا البريد الإلكتروني غير مؤكّد بعد. أكّد البريد من رسالة Supabase أو عطّل شرط التأكيد من إعدادات المصادقة.';
+                } else if (authCode === 'over_email_send_rate_limit' || authMessage.includes('email rate limit')) {
+                    friendlyMessage = 'تم تجاوز حد إرسال رسائل التأكيد مؤقتاً. لا تكرر إنشاء الحساب؛ انتظر حتى يُرفع التقييد أو عطّل تأكيد البريد من إعدادات Supabase.';
+                } else if (authCode === 'invalid_credentials' || authMessage.includes('invalid login credentials')) {
+                    friendlyMessage = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+                }
+                showToast(friendlyMessage);
             } finally {
                 if (button) {
                     button.disabled = false;
@@ -4443,6 +4453,12 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
 
         document.addEventListener('DOMContentLoaded', () => {
             try { loadSavedSupabaseConfig(); } catch (e) {}
+            if (new URLSearchParams(window.location.search).get('auth') === 'login') {
+                window.setTimeout(() => {
+                    openAuthModal();
+                    document.getElementById('login-username')?.focus();
+                }, 120);
+            }
             try { trackLinaVisitor(); } catch (e) {}
             try { initLinaAuth(); } catch (e) {}
             try { initBrandLogo(); } catch (e) {}
