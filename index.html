@@ -2378,6 +2378,23 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                         <div id="admin-monthly-chart" class="space-y-2 text-[10px]" aria-live="polite"></div>
                         <p class="text-[10px] text-espresso/60">تظهر إشعارات الطلبات الجديدة عند فتح لوحة الإدارة والسماح بإشعارات المتصفح.</p>
                     </div>
+                    <div class="rounded-xl border border-gold/40 bg-cream/70 p-3 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-black text-burgundy text-sm">إحصائيات زوار الموقع</span>
+                            <button type="button" onclick="loadLinaVisitorStats()" class="px-2.5 py-1 rounded-lg bg-burgundy text-white text-[10px] font-bold">تحديث الإحصائيات</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-center">
+                            <div class="rounded-lg bg-white border border-gold/25 p-3">
+                                <strong id="admin-visitors-total" class="block text-burgundy text-2xl">—</strong>
+                                <span class="text-[10px] text-espresso/70">إجمالي الزوار</span>
+                            </div>
+                            <div class="rounded-lg bg-white border border-gold/25 p-3">
+                                <strong id="admin-visitors-today" class="block text-burgundy text-2xl">—</strong>
+                                <span class="text-[10px] text-espresso/70">زوار اليوم</span>
+                            </div>
+                        </div>
+                        <p class="text-[10px] text-espresso/60">يُحتسب الزائر مرة واحدة لكل متصفح، ويُحدّث وقت آخر زيارة عند العودة لاحقاً.</p>
+                    </div>
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-bold text-espresso text-xs">تفاصيل الحجوزات</span>
                         <div class="flex gap-1.5">
@@ -3113,6 +3130,56 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             return Number.isFinite(amount) ? new Intl.NumberFormat('ar-DZ', { maximumFractionDigits: 2 }).format(amount) + ' دج' : '—';
         }
 
+        async function loadLinaVisitorStats() {
+            const client = getSupabaseClient();
+            if (!client || !window.appState?.isAdmin) return;
+            const totalEl = document.getElementById('admin-visitors-total');
+            const todayEl = document.getElementById('admin-visitors-today');
+            if (totalEl) totalEl.textContent = '…';
+            if (todayEl) todayEl.textContent = '…';
+            const todayStart = new Date();
+            const todayKey = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Africa/Algiers', year: 'numeric', month: '2-digit', day: '2-digit'
+            }).format(todayStart);
+            const start = new Date(todayKey + 'T00:00:00+01:00').toISOString();
+            const end = new Date(new Date(start).getTime() + 86400000).toISOString();
+            const [{ count: total, error: totalError }, { count: todayCount, error: todayError }] = await Promise.all([
+                client.from('site_visitors').select('*', { count: 'exact', head: true }),
+                client.from('site_visitors').select('*', { count: 'exact', head: true })
+                    .gte('first_seen', start).lt('first_seen', end)
+            ]);
+            if (totalError || todayError) {
+                if (totalEl) totalEl.textContent = '—';
+                if (todayEl) todayEl.textContent = '—';
+                console.warn('LINA visitor stats:', totalError || todayError);
+                return;
+            }
+            if (totalEl) totalEl.textContent = Number(total || 0).toLocaleString('ar-DZ');
+            if (todayEl) todayEl.textContent = Number(todayCount || 0).toLocaleString('ar-DZ');
+        }
+        window.loadLinaVisitorStats = loadLinaVisitorStats;
+
+        async function trackLinaVisitor() {
+            const client = getSupabaseClient();
+            if (!client) return;
+            let visitorId;
+            try {
+                visitorId = localStorage.getItem('lina_visitor_id');
+                if (!visitorId) {
+                    visitorId = (window.crypto?.randomUUID)
+                        ? window.crypto.randomUUID()
+                        : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, ch => {
+                            const n = Math.random() * 16 | 0;
+                            return (ch === 'x' ? n : (n & 3 | 8)).toString(16);
+                        });
+                    localStorage.setItem('lina_visitor_id', visitorId);
+                }
+            } catch (e) { return; }
+            const { error } = await client.from('site_visitors')
+                .upsert({ visitor_id: visitorId }, { onConflict: 'visitor_id', ignoreDuplicates: true });
+            if (error) console.warn('LINA visitor tracking:', error.message);
+        }
+
         async function loadAdminBookings() {
             const client = getSupabaseClient();
             if (!client || !window.appState?.isAdmin) return;
@@ -3127,6 +3194,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 return;
             }
             const rows = data || [];
+            loadLinaVisitorStats().catch(() => {});
             window._linaAdminBookings = rows;
             renderLinaMonthlyChart(rows);
             const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' });
@@ -4076,6 +4144,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
 
         document.addEventListener('DOMContentLoaded', () => {
             try { loadSavedSupabaseConfig(); } catch (e) {}
+            try { trackLinaVisitor(); } catch (e) {}
             try { initLinaAuth(); } catch (e) {}
             try { initBrandLogo(); } catch (e) {}
             try { initTour360(); } catch (e) {}
