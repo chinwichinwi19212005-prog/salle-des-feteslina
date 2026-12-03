@@ -8,6 +8,42 @@
 <style>
 :root{--burgundy:#641f34;--gold:#d8b56d;--cream:#fbf6ec}
 body{font-family:Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#fbf6ec,#f4ead8);color:#38252a}
+
+/* LINA Admin — light burgundy & gold glass interface */
+:root{--burgundy:#641f34;--burgundy-deep:#421323;--gold:#c49a45;--gold-light:#ead8aa;--cream:#fffdf8;--ink:#38252a}
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 12% 5%,rgba(216,181,109,.20),transparent 34%),radial-gradient(ellipse at 88% 22%,rgba(100,31,52,.09),transparent 30%),linear-gradient(135deg,#fffdf8 0%,#f8f2e8 52%,#fffaf0 100%)!important;color:var(--ink)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(rgba(100,31,52,.12) .7px,transparent .7px);background-size:18px 18px;z-index:-1}
+header{background:linear-gradient(115deg,rgba(255,255,255,.88),rgba(255,250,240,.76))!important;color:var(--burgundy)!important;border-bottom:1px solid rgba(196,154,69,.35);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 12px 35px rgba(70,26,40,.08)!important}
+header p,header h1{color:var(--burgundy)!important}
+header p:first-child{letter-spacing:.16em;font-weight:800}
+header a,header button{background:rgba(255,255,255,.58)!important;color:var(--burgundy)!important;border:1px solid rgba(196,154,69,.48)!important;border-radius:14px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 5px 16px rgba(70,26,40,.07);backdrop-filter:blur(12px);transition:transform .22s ease,box-shadow .22s ease,background .22s ease}
+header a:hover,header button:hover{transform:translateY(-2px);background:rgba(255,255,255,.92)!important;box-shadow:0 8px 22px rgba(196,154,69,.22),inset 0 1px 0 #fff}
+main{padding-top:2rem!important;padding-bottom:3rem!important}
+#login-panel,#dashboard>div>div,#dashboard>div>section,#dashboard>section,#dashboard .bg-white{background:rgba(255,255,255,.68)!important;border:1px solid rgba(196,154,69,.28)!important;border-radius:22px!important;box-shadow:0 14px 38px rgba(70,26,40,.07),inset 0 1px 0 rgba(255,255,255,.95)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#login-panel{padding:2rem!important}
+#login-panel h2,#dashboard h2{color:var(--burgundy)!important}
+input{background:rgba(255,255,255,.82)!important;border:1px solid rgba(100,31,52,.16)!important;border-radius:13px!important;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus{border-color:var(--gold)!important;box-shadow:0 0 0 4px rgba(196,154,69,.14)!important}
+button{cursor:pointer}
+button:not([id="logout"]){border-radius:14px!important;transition:transform .22s ease,box-shadow .22s ease,filter .22s ease!important}
+button:hover{transform:translateY(-2px);filter:saturate(1.08)}
+#login-panel button,#dashboard>div>button{background:linear-gradient(135deg,#6f263e,#4c172b)!important;color:#fff!important;border:1px solid rgba(234,216,170,.65)!important;box-shadow:0 8px 20px rgba(100,31,52,.18),inset 0 1px 0 rgba(255,255,255,.22)!important}
+#dashboard .grid>div{position:relative;overflow:hidden;padding:1.25rem!important}
+#dashboard .grid>div:after{content:"";position:absolute;width:92px;height:92px;border-radius:50%;left:-26px;top:-30px;background:radial-gradient(circle,rgba(216,181,109,.20),transparent 70%);pointer-events:none}
+#dashboard .grid strong{font-size:2rem!important;color:var(--burgundy)!important}
+#dashboard .bg-white.rounded-2xl{padding:1.2rem!important}
+#dashboard table thead{background:linear-gradient(90deg,#f6ecd8,#fff9ed)!important}
+#dashboard table th{font-weight:800;white-space:nowrap}
+#dashboard table tbody tr{transition:background .18s ease}
+#dashboard table tbody tr:hover{background:rgba(216,181,109,.10)!important}
+#dashboard table td{border-bottom:1px solid rgba(100,31,52,.07)}
+#dashboard button[onclick="exportCSV()"]{background:linear-gradient(135deg,#d7b56d,#b78b38)!important;color:#fff!important;border:1px solid rgba(255,255,255,.7)!important;box-shadow:0 7px 18px rgba(183,139,56,.20),inset 0 1px 0 rgba(255,255,255,.42)!important}
+#dashboard button[onclick="loadCustomers()"]{background:linear-gradient(135deg,#6f263e,#4c172b)!important}
+#status{padding:.65rem .85rem;border-radius:12px;background:rgba(248,242,232,.75);border:1px solid rgba(196,154,69,.16)}
+@media(max-width:640px){main{padding-top:1.2rem!important}#login-panel{padding:1.25rem!important}header .max-w-6xl{align-items:flex-start}header .flex.gap-2{width:100%;flex-wrap:wrap}header .flex.gap-2 a,header .flex.gap-2 button{flex:1;text-align:center}#dashboard .grid{gap:.65rem}#dashboard .grid>div{padding:1rem!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+
 </style>
 </head>
 <body class="min-h-screen">
