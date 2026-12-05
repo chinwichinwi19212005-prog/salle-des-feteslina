@@ -2958,11 +2958,30 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             modal.classList.add('flex');
         }
 
+        function enforceLinaAuthentication() {
+            document.body.style.overflow = 'hidden';
+            const closeBtn = document.querySelector('#auth-modal button[onclick="closeAuthModal()"]');
+            if (closeBtn) closeBtn.classList.add('hidden');
+            const modal = document.getElementById('auth-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                modal.setAttribute('aria-modal', 'true');
+                modal.setAttribute('role', 'dialog');
+            }
+        }
+
         function closeAuthModal() {
+            if (!window.appState?.authUser) {
+                enforceLinaAuthentication();
+                showToast('سجّل الدخول أو أنشئ حساباً لمتابعة تصفح الموقع');
+                return;
+            }
             const modal = document.getElementById('auth-modal');
             if (!modal) return;
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            document.body.style.overflow = '';
         }
 
         function switchAuthMode(mode) {
@@ -3346,6 +3365,9 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             }
             try { await pushProfileToSupabase(); } catch (profileError) { console.warn('LINA profile update:', profileError.message); }
             syncAuthViews();
+            const authModal = document.getElementById('auth-modal');
+            if (authModal) { authModal.classList.add('hidden'); authModal.classList.remove('flex'); }
+            document.body.style.overflow = '';
             if (window.appState.isAdmin) loadLinaRegisteredCustomers();
             initLinaChatRealtime();
             await fetchRemoteBookingsFromSupabase();
@@ -3357,9 +3379,18 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
 
         async function initLinaAuth() {
             const client = getSupabaseClient();
-            if (!client) return;
+            if (!client) {
+                enforceLinaAuthentication();
+                showToast('يلزم الاتصال بخدمة الحسابات لتصفح الموقع');
+                return;
+            }
             const { data: { session } } = await client.auth.getSession();
-            if (session?.user) await hydrateLinaAuth(session, session.user);
+            if (session?.user) {
+                await hydrateLinaAuth(session, session.user);
+            } else {
+                enforceLinaAuthentication();
+                openAuthModal();
+            }
             client.auth.onAuthStateChange((event, session) => {
                 if (session?.user) {
                     setTimeout(() => hydrateLinaAuth(session, session.user), 0);
@@ -3373,6 +3404,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                     window.appState.isAdmin = false;
                     window.appState.bookings = [];
                     syncAuthViews();
+                    enforceLinaAuthentication();
                 }
             });
         }
