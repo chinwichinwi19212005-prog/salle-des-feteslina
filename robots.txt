@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://salle-des-fetes-lina.github.io/salle-des-feteslina/sitemap.xml
